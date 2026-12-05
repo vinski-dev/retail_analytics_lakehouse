@@ -1,0 +1,13 @@
+version: 2
+
+sources:
+  - name: silver
+    catalog: "{{ env_var('DATABRICKS_CATALOG', 'retail_lakehouse') }}"
+    schema: silver
+    tables:
+      - name: dim_store_history
+      - name: dim_product_history
+      - name: dim_product_pricing
+      - name: fact_inventory_opening_snapshot
+      - name: fact_inventory_movements
+      - name: fact_pos_sales

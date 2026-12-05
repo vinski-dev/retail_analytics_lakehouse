@@ -11,8 +11,8 @@ __pycache__/
 .env
 .env.*
 !.env.example
-staging/
-data/bi_extracts/
+/staging/
+/data/bi_extracts/
 *.parquet
 
 # dbt

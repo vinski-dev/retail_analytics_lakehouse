@@ -1,0 +1,21 @@
+select
+    transaction_id,
+    line_number,
+    store_id,
+    product_id,
+    customer_id,
+    quantity,
+    unit_price,
+    discount_amount,
+    gross_line_amount,
+    net_line_amount,
+    status,
+    (status = 'COMPLETED') as is_recognized_sale,
+    transaction_timestamp,
+    cast(transaction_timestamp as date) as sales_date,
+    source_updated_at,
+    source_version,
+    source_event_id,
+    _bronze_record_id,
+    _silver_processed_at
+from {{ source('silver', 'fact_pos_sales') }}
