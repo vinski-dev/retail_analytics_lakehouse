@@ -1,0 +1,78 @@
+datasets:
+  store_master:
+    source_system: STORE
+    source_schema: master_data
+    source_table: store_master
+    extract_mode: incremental
+    watermark_column: source_updated_at
+    watermark_overlap_days: 3
+    business_key: [store_id]
+    version_column: source_version
+    bronze_table: bronze.raw_store_master
+    silver_table: silver.dim_store_history
+    expected_baseline_rows: 20
+
+  product_master:
+    source_system: PRODUCT
+    source_schema: master_data
+    source_table: product_master
+    extract_mode: incremental
+    watermark_column: source_updated_at
+    watermark_overlap_days: 3
+    business_key: [product_id]
+    version_column: source_version
+    bronze_table: bronze.raw_product_master
+    silver_table: silver.dim_product_history
+    expected_baseline_rows: 1000
+
+  product_pricing:
+    source_system: PRODUCT
+    source_schema: master_data
+    source_table: product_pricing
+    extract_mode: incremental
+    watermark_column: source_updated_at
+    watermark_overlap_days: 3
+    business_key: [product_id, effective_from]
+    version_column: source_version
+    bronze_table: bronze.raw_product_pricing
+    silver_table: silver.dim_product_pricing
+    expected_baseline_rows: 943
+
+  inventory_opening_snapshot:
+    source_system: INVENTORY
+    source_schema: inventory
+    source_table: inventory_opening_snapshot
+    extract_mode: full_snapshot
+    watermark_column: null
+    watermark_overlap_days: 0
+    business_key: [snapshot_date, store_id, product_id]
+    version_column: null
+    bronze_table: bronze.raw_inventory_opening_snapshot
+    silver_table: silver.fact_inventory_opening_snapshot
+    expected_baseline_rows: 17917
+
+  inventory_movements:
+    source_system: INVENTORY
+    source_schema: inventory
+    source_table: inventory_movements
+    extract_mode: incremental
+    watermark_column: source_updated_at
+    watermark_overlap_days: 3
+    business_key: [movement_id]
+    version_column: source_version
+    bronze_table: bronze.raw_inventory_movements
+    silver_table: silver.fact_inventory_movements
+    expected_baseline_rows: 32992
+
+  pos_sales:
+    source_system: POS
+    source_schema: pos
+    source_table: pos_sales
+    extract_mode: incremental
+    watermark_column: source_updated_at
+    watermark_overlap_days: 3
+    business_key: [transaction_id, line_number]
+    version_column: source_version
+    bronze_table: bronze.raw_pos_sales
+    silver_table: silver.fact_pos_sales
+    expected_baseline_rows: 32209

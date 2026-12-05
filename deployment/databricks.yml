@@ -1,0 +1,51 @@
+bundle:
+  name: retail_analytics_lakehouse
+
+sync:
+  paths:
+    - ../lakehouse
+    - ../ingestion
+    - ../config
+
+variables:
+  catalog:
+    description: Target Unity Catalog catalog name
+    default: retail_lakehouse_dev
+  warehouse_id:
+    description: Existing Databricks Serverless SQL Warehouse ID
+    default: dcee0e7cdff37bc1
+
+resources:
+  jobs:
+    retail_lakehouse_bronze_silver:
+      name: "[${bundle.target}] Retail Lakehouse Bronze & Silver"
+      environments:
+        - environment_key: serverless_env
+          spec:
+            client: "2"
+            dependencies:
+              - "pydantic>=2.0,<3.0"
+              - "pydantic-settings>=2.0,<3.0"
+              - "PyYAML>=6.0,<7.0"
+      tasks:
+        - task_key: bronze_and_silver
+          environment_key: serverless_env
+          spark_python_task:
+            python_file: ../lakehouse/jobs/run_bronze_and_silver.py
+            parameters:
+              - "--catalog"
+              - "${var.catalog}"
+              - "--dataset"
+              - "all"
+
+targets:
+  dev:
+    mode: development
+    default: true
+    variables:
+      catalog: retail_lakehouse_dev
+
+  prod:
+    mode: production
+    variables:
+      catalog: retail_lakehouse

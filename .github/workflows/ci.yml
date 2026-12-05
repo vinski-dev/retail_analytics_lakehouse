@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies in isolated virtual environment
+        run: |
+          python -m venv .venv
+          . .venv/bin/activate
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Run Ruff lint checks
+        run: |
+          . .venv/bin/activate
+          ruff check .
+
+      - name: Run offline unit tests
+        run: |
+          . .venv/bin/activate
+          pytest tests/unit -v
+
+      - name: Parse dbt project offline
+        env:
+          DBT_SEND_ANONYMOUS_USAGE_STATS: "false"
+          DATABRICKS_CATALOG: "retail_lakehouse"
+          DATABRICKS_HOST: "https://example.cloud.databricks.com"
+          DATABRICKS_HTTP_PATH: "/sql/1.0/warehouses/placeholder"
+          DATABRICKS_TOKEN: "ci_placeholder_token"
+        run: |
+          . .venv/bin/activate
+          mkdir -p /tmp/dbt_ci_profiles
+          cp dbt/profiles.yml.example /tmp/dbt_ci_profiles/profiles.yml
+          dbt parse --project-dir dbt --profiles-dir /tmp/dbt_ci_profiles

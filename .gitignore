@@ -1,0 +1,28 @@
+# Python & Virtual Environments
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Local secrets & staging data
+.env
+.env.*
+!.env.example
+staging/
+data/bi_extracts/
+*.parquet
+
+# dbt
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
+dbt/profiles.yml
+
+# Local reports & IDE
+.ai-reports/
+.vscode/
+.idea/
+*.log

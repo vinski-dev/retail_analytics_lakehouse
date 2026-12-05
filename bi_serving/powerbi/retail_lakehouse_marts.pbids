@@ -1,0 +1,18 @@
+{
+  "version": "0.1",
+  "connections": [
+    {
+      "details": {
+        "protocol": "databricks",
+        "address": {
+          "server": "<your-workspace>.cloud.databricks.com",
+          "httpPath": "/sql/1.0/warehouses/dcee0e7cdff37bc1"
+        },
+        "authentication": null,
+        "query": null
+      },
+      "options": {},
+      "mode": null
+    }
+  ]
+}

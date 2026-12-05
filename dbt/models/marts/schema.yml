@@ -1,0 +1,70 @@
+version: 2
+
+models:
+  - name: dim_date
+    columns:
+      - name: date_key
+        tests: [not_null, unique]
+      - name: date_day
+        tests: [not_null, unique]
+
+  - name: dim_store
+    columns:
+      - name: store_sk
+        tests: [not_null, unique]
+      - name: store_id
+        tests: [not_null, unique]
+
+  - name: dim_product
+    columns:
+      - name: product_sk
+        tests: [not_null, unique]
+      - name: product_id
+        tests: [not_null, unique]
+
+  - name: dim_product_pricing
+    columns:
+      - name: pricing_sk
+        tests: [not_null, unique]
+      - name: product_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_product')
+              field: product_id
+
+  - name: fct_pos_sales
+    columns:
+      - name: transaction_id
+        tests: [not_null]
+      - name: line_number
+        tests: [not_null]
+      - name: status
+        tests:
+          - accepted_values:
+              values: ['COMPLETED', 'PENDING', 'CANCELLED']
+
+  - name: fct_inventory_movements
+    columns:
+      - name: movement_id
+        tests: [not_null, unique]
+      - name: movement_type
+        tests:
+          - accepted_values:
+              values: ['RECEIPT', 'SALE', 'RETURN', 'ADJUSTMENT']
+
+  - name: mart_inventory_position
+    columns:
+      - name: store_id
+        tests: [not_null]
+      - name: product_id
+        tests: [not_null]
+      - name: on_hand_quantity
+        tests: [not_null]
+
+  - name: mart_price_realization
+    columns:
+      - name: pricing_sk
+        tests: [not_null, unique]
+      - name: catalog_price
+        tests: [not_null]
