@@ -381,11 +381,11 @@ class DatabricksSparkBatchExecutor:
             """
         )
 
-        committed_count = (
-            self.spark.table(bronze_table)
-            .filter(F.col("_extract_batch_id") == extract_batch_id)
-            .count()
-        )
+        incoming_ids = enriched_df.select("_bronze_record_id").distinct()
+        existing_ids = self.spark.table(bronze_table).select("_bronze_record_id").distinct()
+        committed_count = incoming_ids.join(
+            existing_ids, on="_bronze_record_id", how="left_semi"
+        ).count()
         return deduped_count, committed_count
 
     def get_committed_audit_batch(

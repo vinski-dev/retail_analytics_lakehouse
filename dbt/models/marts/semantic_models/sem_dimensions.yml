@@ -1,0 +1,52 @@
+version: 2
+
+semantic_models:
+  - name: dim_store
+    description: "Current-state store dimension (1 row per store_id)."
+    model: ref('dim_store')
+
+    entities:
+      - name: store
+        type: primary
+        expr: store_id
+
+    dimensions:
+      - name: store_name
+        type: categorical
+      - name: region
+        type: categorical
+      - name: city
+        type: categorical
+      - name: province
+        type: categorical
+      - name: store_type
+        type: categorical
+      - name: store_status
+        type: categorical
+      - name: opening_date
+        type: time
+        type_params:
+          time_granularity: day
+
+  - name: dim_product
+    description: "Current-state product dimension (1 row per product_id)."
+    model: ref('dim_product')
+
+    entities:
+      - name: product
+        type: primary
+        expr: product_id
+
+    dimensions:
+      - name: product_name
+        type: categorical
+      - name: category_id
+        type: categorical
+      - name: category_name
+        type: categorical
+      - name: brand
+        type: categorical
+      - name: unit_of_measure
+        type: categorical
+      - name: product_status
+        type: categorical

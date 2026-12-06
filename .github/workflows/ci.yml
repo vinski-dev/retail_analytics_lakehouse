@@ -36,7 +36,7 @@ jobs:
           . .venv/bin/activate
           pytest tests/unit -v
 
-      - name: Parse dbt project offline
+      - name: Parse dbt project and verify semantic manifest offline
         env:
           DBT_SEND_ANONYMOUS_USAGE_STATS: "false"
           DATABRICKS_CATALOG: "retail_lakehouse"
@@ -47,4 +47,15 @@ jobs:
           . .venv/bin/activate
           mkdir -p /tmp/dbt_ci_profiles
           cp dbt/profiles.yml.example /tmp/dbt_ci_profiles/profiles.yml
-          dbt parse --project-dir dbt --profiles-dir /tmp/dbt_ci_profiles
+          dbt parse --no-partial-parse --project-dir dbt --profiles-dir /tmp/dbt_ci_profiles
+          python -c "
+          import json
+          from pathlib import Path
+          sm = json.loads(Path('dbt/target/semantic_manifest.json').read_text(encoding='utf-8'))
+          models = {m['name'] for m in sm['semantic_models']}
+          metrics = {m['name'] for m in sm['metrics']}
+          assert {'dim_store', 'dim_product', 'pos_sales', 'inventory_movements'} <= models
+          assert len(metrics) == 8, f'Expected 8 metrics, got {metrics}'
+          assert len(sm['project_configuration']['time_spines']) == 1
+          print('Semantic manifest verified:', sorted(models), sorted(metrics))
+          "

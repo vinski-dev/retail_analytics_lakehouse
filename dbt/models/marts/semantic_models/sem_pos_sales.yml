@@ -1,0 +1,86 @@
+version: 2
+
+semantic_models:
+  - name: pos_sales
+    description: "Line-item POS sales fact (grain: 1 row per transaction_id + line_number)."
+    model: ref('fct_pos_sales')
+    defaults:
+      agg_time_dimension: sales_date
+
+    entities:
+      - name: pos_line
+        type: primary
+        expr: "concat(transaction_id, '-', cast(line_number as string))"
+      - name: store
+        type: foreign
+        expr: store_id
+      - name: product
+        type: foreign
+        expr: product_id
+
+    dimensions:
+      - name: sales_date
+        type: time
+        type_params:
+          time_granularity: day
+      - name: status
+        type: categorical
+      - name: is_recognized_sale
+        type: categorical
+
+    measures:
+      - name: recognized_gross_sales
+        description: "Sum of ROUND_HALF_EVEN gross_line_amount for recognized (COMPLETED) sales."
+        agg: sum
+        expr: "case when is_recognized_sale then gross_line_amount else 0 end"
+      - name: recognized_net_sales
+        description: "Sum of ROUND_HALF_EVEN net_line_amount for recognized (COMPLETED) sales."
+        agg: sum
+        expr: "case when is_recognized_sale then net_line_amount else 0 end"
+      - name: recognized_units_sold
+        description: "Sum of quantity for recognized (COMPLETED) sales."
+        agg: sum
+        expr: "case when is_recognized_sale then quantity else 0 end"
+      - name: recognized_transaction_count
+        description: "Distinct transaction_id count for recognized (COMPLETED) sales."
+        agg: count_distinct
+        expr: "case when is_recognized_sale then transaction_id end"
+
+metrics:
+  - name: total_gross_sales
+    label: "Total Gross Sales"
+    description: "Total recognized gross POS sales amount (ROUND_HALF_EVEN)."
+    type: simple
+    type_params:
+      measure: recognized_gross_sales
+
+  - name: total_net_sales
+    label: "Total Net Sales"
+    description: "Total recognized net POS sales amount after discounts."
+    type: simple
+    type_params:
+      measure: recognized_net_sales
+
+  - name: total_units_sold
+    label: "Total Units Sold"
+    description: "Total recognized POS units sold."
+    type: simple
+    type_params:
+      measure: recognized_units_sold
+
+  - name: sales_transaction_count
+    label: "Sales Transaction Count"
+    description: "Count of distinct recognized POS transaction IDs."
+    type: simple
+    type_params:
+      measure: recognized_transaction_count
+
+  - name: average_selling_price
+    label: "Average Selling Price"
+    description: "Realized average net selling price per unit (total_net_sales / total_units_sold)."
+    type: derived
+    type_params:
+      expr: "total_net_sales / nullif(total_units_sold, 0)"
+      metrics:
+        - name: total_net_sales
+        - name: total_units_sold

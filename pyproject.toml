@@ -16,6 +16,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
+    "dbt-metricflow>=0.16.0,<0.17.0",
     "pytest>=8.0,<10.0",
     "ruff>=0.6,<1.0",
 ]

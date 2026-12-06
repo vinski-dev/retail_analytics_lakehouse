@@ -49,16 +49,24 @@ databricks bundle deploy -c deployment\databricks.yml -t dev
 
 ## 6. Running the Pipeline
 
-1. **Extract & Upload from PostgreSQL to UC Volume:**
+1. **Automated Local End-to-End Orchestrator:**
    ```powershell
-   .\.venv\Scripts\python.exe -m ingestion.cli --dataset all --upload
+   .\.venv\Scripts\python.exe -m scripts.run_e2e --dry-run
+   .\.venv\Scripts\python.exe -m scripts.run_e2e --target dev
    ```
-2. **Run Bronze & Silver on Databricks Serverless:**
-   Trigger the `[dev] Retail Lakehouse Bronze & Silver` job (`lakehouse/jobs/run_bronze_and_silver.py`).
-3. **Build & Test Gold via dbt-databricks:**
-   ```powershell
-   dbt build --project-dir dbt --profiles-dir <path_to_profiles_dir>
-   ```
+   Coordinates watermark lookup (`control.bronze_watermarks`), PostgreSQL extraction, UC Volume upload, Databricks Bronze/Silver job execution, `dbt build`, and `mf validate-configs`, writing a local JSON summary under `staging/runs/`.
+
+2. **Manual Step-by-Step Execution:**
+   - **Extract & Upload from PostgreSQL to UC Volume:**
+     ```powershell
+     .\.venv\Scripts\python.exe -m ingestion.cli --dataset all --upload
+     ```
+   - **Run Bronze & Silver on Databricks Serverless:**
+     Trigger the `[dev] Retail Lakehouse Bronze & Silver` job (`lakehouse/jobs/run_bronze_and_silver.py`).
+   - **Build & Test Gold via dbt-databricks:**
+     ```powershell
+     dbt build --project-dir dbt --profiles-dir <path_to_profiles_dir>
+     ```
 
 ## 7. Validation Commands & Checks
 

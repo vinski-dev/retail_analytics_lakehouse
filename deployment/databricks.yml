@@ -9,8 +9,8 @@ sync:
 
 variables:
   catalog:
-    description: Target Unity Catalog catalog name
-    default: retail_lakehouse_dev
+    description: Target Unity Catalog catalog name (override via --var="catalog=..." if separate dev catalog is provisioned)
+    default: retail_lakehouse
   warehouse_id:
     description: Existing Databricks Serverless SQL Warehouse ID
     default: dcee0e7cdff37bc1
@@ -19,6 +19,8 @@ resources:
   jobs:
     retail_lakehouse_bronze_silver:
       name: "[${bundle.target}] Retail Lakehouse Bronze & Silver"
+      max_concurrent_runs: 1
+      timeout_seconds: 1800
       environments:
         - environment_key: serverless_env
           spec:
@@ -30,6 +32,7 @@ resources:
       tasks:
         - task_key: bronze_and_silver
           environment_key: serverless_env
+          timeout_seconds: 1800
           spark_python_task:
             python_file: ../lakehouse/jobs/run_bronze_and_silver.py
             parameters:
@@ -43,9 +46,11 @@ targets:
     mode: development
     default: true
     variables:
-      catalog: retail_lakehouse_dev
+      catalog: retail_lakehouse
 
   prod:
     mode: production
+    workspace:
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
     variables:
       catalog: retail_lakehouse

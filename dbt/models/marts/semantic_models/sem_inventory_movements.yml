@@ -1,0 +1,65 @@
+version: 2
+
+semantic_models:
+  - name: inventory_movements
+    description: "Atomic inventory movement events (grain: 1 row per movement_id)."
+    model: ref('fct_inventory_movements')
+    defaults:
+      agg_time_dimension: movement_date
+
+    entities:
+      - name: inventory_movement
+        type: primary
+        expr: movement_id
+      - name: store
+        type: foreign
+        expr: store_id
+      - name: product
+        type: foreign
+        expr: product_id
+
+    dimensions:
+      - name: movement_date
+        type: time
+        type_params:
+          time_granularity: day
+      - name: movement_type
+        type: categorical
+      - name: reason_code
+        type: categorical
+
+    measures:
+      - name: receipt_units
+        description: "Positive inventory units received (RECEIPT signed_quantity)."
+        agg: sum
+        expr: "case when movement_type = 'RECEIPT' then signed_quantity else 0 end"
+      - name: return_units
+        description: "Positive inventory units returned (RETURN signed_quantity)."
+        agg: sum
+        expr: "case when movement_type = 'RETURN' then signed_quantity else 0 end"
+      - name: sales_depletion_units
+        description: "Positive sales depletion units obtained by negating negative SALE signed_quantity."
+        agg: sum
+        expr: "case when movement_type = 'SALE' then -signed_quantity else 0 end"
+
+metrics:
+  - name: inventory_receipts_units
+    label: "Inventory Receipts (Units)"
+    description: "Total positive units received into store inventory."
+    type: simple
+    type_params:
+      measure: receipt_units
+
+  - name: inventory_returns_units
+    label: "Inventory Returns (Units)"
+    description: "Total positive units returned to store inventory."
+    type: simple
+    type_params:
+      measure: return_units
+
+  - name: inventory_sales_depletion_units
+    label: "Inventory Sales Depletion (Units)"
+    description: "Total units depleted by sales (negated SALE signed_quantity, reported positive)."
+    type: simple
+    type_params:
+      measure: sales_depletion_units

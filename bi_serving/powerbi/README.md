@@ -39,17 +39,17 @@ erDiagram
     dim_product_pricing ||--o{ fct_pos_sales : "pricing_sk"
 ```
 
-| From Table (Column) | To Table (Column) | Cardinality | Cross-Filter Direction | Active |
-|---|---|---|---|---|
-| `gold dim_date` (`date_day`) | `gold fct_pos_sales` (`sales_date`) | `1:*` | `Single` | `Yes` |
-| `gold dim_date` (`date_day`) | `gold fct_inventory_movements` (`movement_date`) | `1:*` | `Single` | `Yes` |
-| `gold dim_store` (`store_id`) | `gold fct_pos_sales` (`store_id`) | `1:*` | `Single` | `Yes` |
-| `gold dim_store` (`store_id`) | `gold fct_inventory_movements` (`store_id`) | `1:*` | `Single` | `Yes` |
-| `gold dim_store` (`store_id`) | `gold mart_inventory_position` (`store_id`) | `1:*` | `Single` | `Yes` |
-| `gold dim_product` (`product_id`) | `gold fct_pos_sales` (`product_id`) | `1:*` | `Single` | `Yes` |
-| `gold dim_product` (`product_id`) | `gold fct_inventory_movements` (`product_id`) | `1:*` | `Single` | `Yes` |
-| `gold dim_product` (`product_id`) | `gold mart_inventory_position` (`product_id`) | `1:*` | `Single` | `Yes` |
-| `gold dim_product_pricing` (`pricing_sk`) | `gold fct_pos_sales` (`pricing_sk`) | `1:*` | `Single` | `Yes` |
+| From Table (Column)                        | To Table (Column)                 | Cardinality | Cross-Filter Direction | Active |
+|--------------------------------------------|--------------------------------------------------|-------|----------|-------|
+| `gold dim_date` (`date_day`)               | `gold fct_pos_sales` (`sales_date`)              | `1:*` | `Single` | `Yes` |
+| `gold dim_date` (`date_day`)               | `gold fct_inventory_movements` (`movement_date`) | `1:*` | `Single` | `Yes` |
+| `gold dim_store` (`store_id`)              | `gold fct_pos_sales` (`store_id`)                | `1:*` | `Single` | `Yes` |
+| `gold dim_store` (`store_id`)              | `gold fct_inventory_movements` (`store_id`)      | `1:*` | `Single` | `Yes` |
+| `gold dim_store` (`store_id`)              | `gold mart_inventory_position` (`store_id`)      | `1:*` | `Single` | `Yes` |
+| `gold dim_product` (`product_id`)          | `gold fct_pos_sales` (`product_id`)              | `1:*` | `Single` | `Yes` |
+| `gold dim_product` (`product_id`)          | `gold fct_inventory_movements` (`product_id`)    | `1:*` | `Single` | `Yes` |
+| `gold dim_product` (`product_id`)          | `gold mart_inventory_position` (`product_id`)    | `1:*` | `Single` | `Yes` |
+| `gold dim_product_pricing` (`pricing_sk`)  | `gold fct_pos_sales` (`pricing_sk`)              | `1:*` | `Single` | `Yes` |
 
 > **Governance Note:** Never enable bidirectional (`Both`) cross-filtering between fact tables (`fct_pos_sales`, `fct_inventory_movements`, `mart_inventory_position`), as it creates ambiguous filter paths and inflates grain totals. Always filter through conformed dimensions (`dim_date`, `dim_store`, `dim_product`).
 

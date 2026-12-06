@@ -5,8 +5,41 @@ import sys
 import uuid
 from pathlib import Path
 
+
 # Ensure repo root (containing ingestion/, lakehouse/, config/) is importable on Databricks.
-_REPO_ROOT = str(Path(__file__).resolve().parents[2])
+def _has_project_markers(candidate: Path) -> bool:
+    return (
+        (candidate / "config" / "datasets.yaml").is_file()
+        and (candidate / "ingestion").is_dir()
+        and (candidate / "lakehouse").is_dir()
+    )
+
+
+def resolve_repo_root(
+    script_file: str | None = None,
+    cwd: Path | None = None,
+) -> Path:
+    """Resolve and validate project root using __file__ when present or cwd ancestors."""
+
+    if script_file:
+        script_path = Path(script_file).resolve()
+        if len(script_path.parents) > 2:
+            candidate = script_path.parents[2]
+            if _has_project_markers(candidate):
+                return candidate
+
+    start_dir = (cwd or Path.cwd()).resolve()
+    for candidate in (start_dir, *start_dir.parents):
+        if _has_project_markers(candidate):
+            return candidate
+
+    raise RuntimeError(
+        "Unable to locate project root containing config/datasets.yaml, "
+        "ingestion/, and lakehouse/."
+    )
+
+
+_REPO_ROOT = str(resolve_repo_root(script_file=globals().get("__file__")))
 if _REPO_ROOT not in sys.path:
     sys.path.insert(0, _REPO_ROOT)
 

@@ -96,9 +96,7 @@ class InMemorySparkBatchExecutor:
             if bid not in target:
                 target[bid] = rec
 
-        committed_count = sum(
-            1 for r in target.values() if r["_extract_batch_id"] == extract_batch_id
-        )
+        committed_count = sum(1 for bid in deduped if bid in target)
         return len(deduped), committed_count
 
     def get_committed_audit_batch(
@@ -342,3 +340,48 @@ def test_failure_after_audit_success_before_watermark_update_and_recovery(tmp_pa
     assert exe.merge_calls == 1
     assert len(exe.bronze_tables["bronze.raw_store_master"]) == 1
     assert exe.watermarks["store_master"]["last_extract_batch_id"] == "batch-wm-recover"
+
+
+def test_overlapping_window_with_different_batch_id_succeeds_without_duplicates(tmp_path: Path):
+    exe = InMemorySparkBatchExecutor()
+    row1 = _make_store_row("Main Store", version=1, updated_at=datetime(2026, 1, 1, 12, 0, 0))
+    b1 = _stage_batch(
+        tmp_path, [row1], batch_id="batch-overlap-1", watermark_end=datetime(2026, 1, 1, 12, 0, 0)
+    )
+    res1 = process_bronze_batch(exe, str(b1), "store_master", "bronze.raw_store_master", "run-1")
+    assert res1.committed_rows == 1
+
+    # Overlap window with new extract_batch_id containing the exact same already-committed record
+    b2 = _stage_batch(
+        tmp_path, [row1], batch_id="batch-overlap-2", watermark_end=datetime(2026, 1, 2, 12, 0, 0)
+    )
+    res2 = process_bronze_batch(exe, str(b2), "store_master", "bronze.raw_store_master", "run-2")
+    assert res2.status == "SUCCESS"
+    assert res2.deduped_rows == 1
+    assert res2.committed_rows == 1
+    assert len(exe.bronze_tables["bronze.raw_store_master"]) == 1
+
+
+def test_mixed_overlap_batch_inserts_only_new_records_and_verifies_all(tmp_path: Path):
+    exe = InMemorySparkBatchExecutor()
+    row1 = _make_store_row("Main Store", version=1, updated_at=datetime(2026, 1, 1, 12, 0, 0))
+    b1 = _stage_batch(
+        tmp_path, [row1], batch_id="batch-mix-1", watermark_end=datetime(2026, 1, 1, 12, 0, 0)
+    )
+    process_bronze_batch(exe, str(b1), "store_master", "bronze.raw_store_master", "run-1")
+
+    row2 = {
+        **_make_store_row("Second Store", version=1, updated_at=datetime(2026, 1, 3, 9, 0, 0)),
+        "store_id": "STR002",
+    }
+    b2 = _stage_batch(
+        tmp_path,
+        [row1, row2],
+        batch_id="batch-mix-2",
+        watermark_end=datetime(2026, 1, 3, 9, 0, 0),
+    )
+    res2 = process_bronze_batch(exe, str(b2), "store_master", "bronze.raw_store_master", "run-2")
+    assert res2.status == "SUCCESS"
+    assert res2.deduped_rows == 2
+    assert res2.committed_rows == 2
+    assert len(exe.bronze_tables["bronze.raw_store_master"]) == 2

@@ -2,9 +2,15 @@
 -- Retail Analytics Lakehouse — Governed DAX Measure Catalog
 -- Target: retail_lakehouse.gold.* (Power BI Import Mode via Databricks Connector)
 -- Table naming convention: 'gold <table_name>'[column_name]
+--
+-- Governance Alignment (see docs/architecture/metric_governance_matrix.md):
+--   Section 1: Mirrors MetricFlow-governed POS sales metrics + presentation KPIs
+--   Section 2: Price Realization (Gold mart + presentation ratios; no COGS)
+--   Section 3: Report-only Inventory Position & Replenishment (outside MetricFlow)
+--   Section 4: Presentation-only Audit & Reconciliation Banner
 -- ============================================================================
 
--- 1. Executive Sales & Volume KPIs -------------------------------------------
+-- 1. Executive Sales & Volume KPIs (Mirrors MetricFlow pos_sales) -----------
 
 Recognized Gross Sales =
 CALCULATE (
@@ -61,7 +67,7 @@ DIVIDE (
     0
 )
 
--- 3. Inventory Position & Replenishment KPIs (Units Only) --------------------
+-- 3. Inventory Position & Replenishment (Report-Only, Outside MetricFlow) ----
 
 Opening Inventory Units =
 SUM ( 'gold mart_inventory_position'[opening_quantity] )
