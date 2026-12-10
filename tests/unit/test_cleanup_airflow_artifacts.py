@@ -252,7 +252,8 @@ def test_queued_and_unrecognized_states_and_latest_n_retention(tmp_path: Path):
     assert by_name["e2e-queued"].eligible_for_deletion is False
     assert by_name["e2e-weird"].classification == "UNKNOWN"
     assert by_name["e2e-weird"].eligible_for_deletion is False
-    # Expired successful run retained solely by latest-N count (non-success runs excluded from count).
+    # Expired successful run retained solely by latest-N count
+    # (non-success runs excluded from count).
     assert by_name["e2e-exp-kept"].classification == "SUCCESS"
     assert by_name["e2e-exp-kept"].eligible_for_deletion is False
     assert by_name["e2e-exp-drop"].eligible_for_deletion is True
@@ -377,7 +378,8 @@ def test_airflow_logs_protection_and_default_dry_run(tmp_path: Path, capsys):
     active_log = logs / "dag_id=retail_analytics_lakehouse" / "run_id=manual__active"
     active_log.mkdir(parents=True)
     # Windows NTFS colon-encoded run_id directory.
-    win_log = logs / "dag_id=retail_analytics_lakehouse" / "run_id=manual__2026-12-09T17\uf03a03\uf03a07+00\uf03a00"
+    win_log_name = "run_id=manual__2026-12-09T17\uf03a03\uf03a07+00\uf03a00"
+    win_log = logs / "dag_id=retail_analytics_lakehouse" / win_log_name
     win_log.mkdir(parents=True)
 
     today_sched = logs / "scheduler" / now.strftime("%Y-%m-%d")
@@ -412,9 +414,9 @@ def test_airflow_logs_protection_and_default_dry_run(tmp_path: Path, capsys):
     by_name = {Path(d.path).name: d for d in log_decisions}
     assert by_name["run_id=manual__active"].classification == "ACTIVE"
     assert by_name["run_id=manual__active"].eligible_for_deletion is False
-    assert by_name["run_id=manual__2026-12-09T17\uf03a03\uf03a07+00\uf03a00"].classification == "SUCCESS"
-    assert by_name["run_id=manual__2026-12-09T17\uf03a03\uf03a07+00\uf03a00"].dag_run_id == "manual__2026-12-09T17:03:07+00:00"
-    assert by_name["run_id=manual__2026-12-09T17\uf03a03\uf03a07+00\uf03a00"].eligible_for_deletion is False
+    assert by_name[win_log_name].classification == "SUCCESS"
+    assert by_name[win_log_name].dag_run_id == "manual__2026-12-09T17:03:07+00:00"
+    assert by_name[win_log_name].eligible_for_deletion is False
     assert by_name[today_sched.name].classification == "RETAINED"
     assert by_name[today_sched.name].eligible_for_deletion is False
 
@@ -465,7 +467,11 @@ def test_apply_deletes_only_eligible_artifacts_and_revalidates(
     meta_file.write_text(
         json.dumps(
             [
-                {"dag_id": "retail_analytics_lakehouse", "run_id": "manual__active", "state": "running"},
+                {
+                    "dag_id": "retail_analytics_lakehouse",
+                    "run_id": "manual__active",
+                    "state": "running",
+                },
                 {
                     "dag_id": "retail_analytics_lakehouse",
                     "run_id": "manual__failed",
@@ -533,7 +539,8 @@ def test_apply_deletes_only_eligible_artifacts_and_revalidates(
     assert rc_reval_fail == 1
     assert (runs_dir / "e2e-succ-old").exists()
 
-    # Valid --apply --yes deletes only eligible old SUCCESS run, expired task log, and expired scheduler log.
+    # Valid --apply --yes deletes only eligible old SUCCESS run,
+    # expired task log, and expired scheduler log.
     monkeypatch.setattr(cleanup, "fetch_airflow_dag_runs", orig_fetch)
     capsys.readouterr()
     rc_apply = cleanup.main(

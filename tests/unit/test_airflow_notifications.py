@@ -104,7 +104,9 @@ def test_http_and_connection_errors_return_failed_without_exposing_url(
     # HTTP 500 error
     bad_resp = MagicMock()
     bad_resp.status_code = 500
-    bad_resp.raise_for_status.side_effect = requests.HTTPError(f"500 Server Error for url: {secret_url}")
+    bad_resp.raise_for_status.side_effect = requests.HTTPError(
+        f"500 Server Error for url: {secret_url}"
+    )
     monkeypatch.setattr(requests, "post", MagicMock(return_value=bad_resp))
 
     with caplog.at_level(logging.WARNING, logger=notif.__name__):

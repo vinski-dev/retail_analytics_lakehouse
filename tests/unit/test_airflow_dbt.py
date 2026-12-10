@@ -4,7 +4,6 @@ import ast
 import json
 import subprocess
 from pathlib import Path
-from unittest.mock import MagicMock, patch
 
 import pytest
 
@@ -153,8 +152,8 @@ def test_execute_dbt_build_handles_timeout_and_redacts_secrets(
         raise subprocess.TimeoutExpired(
             cmd=cmd,
             timeout=900,
-            output=f"partial {secret}".encode("utf-8"),
-            stderr=f"err {secret}".encode("utf-8"),
+            output=f"partial {secret}".encode(),
+            stderr=f"err {secret}".encode(),
         )
 
     monkeypatch.setattr(subprocess, "run", fake_run)

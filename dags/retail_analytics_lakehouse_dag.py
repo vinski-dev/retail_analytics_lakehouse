@@ -155,7 +155,8 @@ def execute_dbt_build(
         stdout_tail = _coerce_output_tail(proc.stdout, secret_list)
         stderr_tail = _coerce_output_tail(proc.stderr, secret_list)
         raise RuntimeError(
-            f"dbt build failed with exit code {proc.returncode} for pipeline_run_id={pipeline_run_id}.\n"
+            f"dbt build failed with exit code {proc.returncode} "
+            f"for pipeline_run_id={pipeline_run_id}.\n"
             f"STDOUT:\n{stdout_tail}\nSTDERR:\n{stderr_tail}"
         )
 
@@ -405,7 +406,9 @@ def finalize_execution_summary(
     )
     send_webhook_notification(completion_payload, secrets=secrets)
     if summary.get("status") == "FAILED" or summary.get("failed_tasks"):
-        failed_ids = ", ".join(str(t) for t in (summary.get("failed_tasks") or [])) or "upstream_task"
+        failed_ids = (
+            ", ".join(str(t) for t in (summary.get("failed_tasks") or [])) or "upstream_task"
+        )
         raise RuntimeError(f"Pipeline failed in upstream task(s): {failed_ids}")
     return summary
 
@@ -536,7 +539,8 @@ def retail_analytics_lakehouse_dag() -> None:
             "databricks_job_id": databricks_job_id,
         }
         LOGGER.info(
-            "validate_config complete pipeline_run_id=%s target=%s catalog=%s job_id=%s datasets=%s",
+            "validate_config complete pipeline_run_id=%s target=%s catalog=%s "
+            "job_id=%s datasets=%s",
             pipeline_run_id,
             target,
             catalog,
@@ -635,7 +639,9 @@ def retail_analytics_lakehouse_dag() -> None:
             "--dataset",
             "{{ ti.xcom_pull(task_ids='extract_and_upload_sources')['dataset'] }}",
         ],
-        idempotency_token="{{ ti.xcom_pull(task_ids='extract_and_upload_sources')['pipeline_run_id'] }}",
+        idempotency_token=(
+            "{{ ti.xcom_pull(task_ids='extract_and_upload_sources')['pipeline_run_id'] }}"
+        ),
         wait_for_termination=True,
         deferrable=False,
         polling_period_seconds=30,

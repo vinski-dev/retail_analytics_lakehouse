@@ -55,9 +55,12 @@ def _load_prod_dag_helpers():
     )
 
 
-build_execution_summary, persist_execution_summary, finalize_execution_summary, on_task_failure_callback = (
-    _load_prod_dag_helpers()
-)
+(
+    build_execution_summary,
+    persist_execution_summary,
+    finalize_execution_summary,
+    on_task_failure_callback,
+) = _load_prod_dag_helpers()
 DEFAULT_STAGING_DIR = "/opt/airflow/staging"
 
 

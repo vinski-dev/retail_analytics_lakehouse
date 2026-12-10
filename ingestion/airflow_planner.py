@@ -69,8 +69,10 @@ class IngestionPlan(BaseModel):
 def build_pipeline_run_id(dag_run_id: str, override: str | None = None) -> str:
     """Return a deterministic, filesystem-safe `e2e-<12-hex>` run identifier."""
 
-    if override and override.strip():
-        return override.strip()
+    if override:
+        cleaned = override.strip()
+        if cleaned and cleaned.lower() not in {"null", "none"}:
+            return cleaned
     digest = hashlib.sha256(dag_run_id.encode("utf-8")).hexdigest()[:12]
     return f"e2e-{digest}"
 
@@ -79,7 +81,7 @@ def resolve_warehouse_id(
     http_path: str | None = None,
     explicit_warehouse_id: str | None = None,
 ) -> str:
-    """Resolve and validate SQL Warehouse ID from explicit value, DATABRICKS_HTTP_PATH, or default."""
+    """Resolve and validate SQL Warehouse ID from explicit value, HTTP path, or default."""
 
     if explicit_warehouse_id is not None:
         cleaned = explicit_warehouse_id.strip()

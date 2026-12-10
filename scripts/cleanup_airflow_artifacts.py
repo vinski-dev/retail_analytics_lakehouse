@@ -247,7 +247,10 @@ def evaluate_staging_runs(
                     path=str(run_dir),
                     classification="UNKNOWN",
                     eligible_for_deletion=False,
-                    reason="Missing, empty, or unreadable dag_run_id in ingestion_plan.json; protected.",
+                    reason=(
+                        "Missing, empty, or unreadable dag_run_id in "
+                        "ingestion_plan.json; protected."
+                    ),
                     size_bytes=size_bytes,
                     children=children,
                 )
@@ -378,7 +381,9 @@ def evaluate_staging_runs(
         if within_keep_count or within_age:
             reasons = []
             if within_keep_count:
-                reasons.append(f"within latest {keep_success_count} successful runs (rank #{idx + 1})")
+                reasons.append(
+                    f"within latest {keep_success_count} successful runs (rank #{idx + 1})"
+                )
             if within_age:
                 reasons.append(f"age {decision.age_days}d <= {success_days}d")
             decision.reason = "Retained (" + "; ".join(reasons) + ")."
@@ -386,7 +391,8 @@ def evaluate_staging_runs(
         else:
             decision.reason = (
                 f"Eligible in dry-run: successful run age {decision.age_days}d > {success_days}d "
-                f"and outside latest {keep_success_count} runs (includes children: {decision.children})."
+                f"and outside latest {keep_success_count} runs "
+                f"(includes children: {decision.children})."
             )
             decision.eligible_for_deletion = True
         decisions.append(decision)
@@ -420,7 +426,10 @@ def evaluate_dataset_batches(
                     reason=(
                         "Referenced by retained ingestion plan; protected."
                         if is_ref
-                        else "Dataset batch cleanup unsupported without authoritative ownership proof; protected."
+                        else (
+                            "Dataset batch cleanup unsupported without authoritative "
+                            "ownership proof; protected."
+                        )
                     ),
                     size_bytes=safe_dir_size_bytes(batch_dir, staging_root),
                 )
@@ -459,7 +468,9 @@ def evaluate_airflow_logs(
                 )
                 run_id = raw_run_id.replace("\uf03a", ":")
                 size_bytes = safe_dir_size_bytes(run_log_dir, logs_root)
-                mtime = datetime.fromtimestamp(run_log_dir.stat(follow_symlinks=False).st_mtime, tz=UTC)
+                mtime = datetime.fromtimestamp(
+                    run_log_dir.stat(follow_symlinks=False).st_mtime, tz=UTC
+                )
                 age_days = round((now_utc - mtime).total_seconds() / 86400.0, 2)
 
                 if run_id in duplicate_run_ids:
@@ -469,7 +480,10 @@ def evaluate_airflow_logs(
                             path=str(run_log_dir),
                             classification="UNKNOWN",
                             eligible_for_deletion=False,
-                            reason="Duplicate or conflicting DagRun mapping in metadata DB; protected.",
+                            reason=(
+                                "Duplicate or conflicting DagRun mapping in metadata DB; "
+                                "protected."
+                            ),
                             size_bytes=size_bytes,
                             age_days=age_days,
                             dag_run_id=run_id,
@@ -590,7 +604,10 @@ def evaluate_airflow_logs(
                             path=str(child),
                             classification="EXPIRED",
                             eligible_for_deletion=True,
-                            reason=f"Eligible in dry-run: scheduler log age {int(age_days)}d > {scheduler_logs_days}d.",
+                            reason=(
+                                f"Eligible in dry-run: scheduler log age "
+                                f"{int(age_days)}d > {scheduler_logs_days}d."
+                            ),
                             size_bytes=size_bytes,
                             age_days=age_days,
                         )
@@ -601,19 +618,28 @@ def evaluate_airflow_logs(
 
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Safe dry-run-first retention inspector and guarded cleaner for Airflow and staging artifacts."
+        description=(
+            "Safe dry-run-first retention inspector and guarded cleaner "
+            "for Airflow and staging artifacts."
+        )
     )
     parser.add_argument(
         "--dry-run",
         action="store_true",
         default=False,
-        help="Default behavior when --apply is not set. List eligible candidates without deleting anything.",
+        help=(
+            "Default behavior when --apply is not set. "
+            "List eligible candidates without deleting anything."
+        ),
     )
     parser.add_argument(
         "--apply",
         action="store_true",
         default=False,
-        help="Delete eligible candidates after mandatory pre-deletion revalidation and confirmation.",
+        help=(
+            "Delete eligible candidates after mandatory pre-deletion "
+            "revalidation and confirmation."
+        ),
     )
     parser.add_argument(
         "--yes",
@@ -667,7 +693,9 @@ def _evaluate_all(
     return staging_decisions + batch_decisions + log_decisions
 
 
-def _approved_root_for_category(category: str, *, staging_root: Path, logs_root: Path) -> Path | None:
+def _approved_root_for_category(
+    category: str, *, staging_root: Path, logs_root: Path
+) -> Path | None:
     if category == "staging_run":
         return staging_root
     if category in {"airflow_task_log", "scheduler_log"}:
@@ -701,11 +729,17 @@ def _revalidate_before_delete(
         if approved_root is None:
             raise RuntimeError(f"Refusing to delete unsupported category '{d.category}': {d.path}")
         if d.category == "staging_run" and d.classification != "SUCCESS":
-            raise RuntimeError(f"Refusing to delete non-SUCCESS staging run '{d.classification}': {d.path}")
+            raise RuntimeError(
+                f"Refusing to delete non-SUCCESS staging run '{d.classification}': {d.path}"
+            )
         if d.category == "airflow_task_log" and d.classification != "SUCCESS":
-            raise RuntimeError(f"Refusing to delete non-SUCCESS task log '{d.classification}': {d.path}")
+            raise RuntimeError(
+                f"Refusing to delete non-SUCCESS task log '{d.classification}': {d.path}"
+            )
         if d.category == "scheduler_log" and d.classification != "EXPIRED":
-            raise RuntimeError(f"Refusing to delete non-EXPIRED scheduler log '{d.classification}': {d.path}")
+            raise RuntimeError(
+                f"Refusing to delete non-EXPIRED scheduler log '{d.classification}': {d.path}"
+            )
 
         target = Path(d.path)
         if target.is_symlink() or not is_safe_child(target, approved_root):

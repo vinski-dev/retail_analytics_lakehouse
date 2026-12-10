@@ -3,7 +3,6 @@ from __future__ import annotations
 import ast
 import logging
 import subprocess
-from datetime import timedelta
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -197,8 +196,8 @@ def test_mf_handles_timeout_and_redacts_secrets(
         raise subprocess.TimeoutExpired(
             cmd=cmd,
             timeout=300,
-            output=f"out {secret}".encode("utf-8"),
-            stderr=f"err {secret}".encode("utf-8"),
+            output=f"out {secret}".encode(),
+            stderr=f"err {secret}".encode(),
         )
 
     monkeypatch.setattr(subprocess, "run", fake_run)
@@ -296,7 +295,10 @@ def test_execution_summary_includes_metricflow_metadata(tmp_path: Path):
     assert summary["logical_run_key"] == "airflow-dev-e2e-summary123456"
     assert summary["target"] == "dev"
     assert summary["total_duration_seconds"] == 600.0
-    assert summary["task_statuses"]["run_dbt_build_and_test"]["start_date"] == "2026-12-10T00:05:00+00:00"
+    assert (
+        summary["task_statuses"]["run_dbt_build_and_test"]["start_date"]
+        == "2026-12-10T00:05:00+00:00"
+    )
     assert summary["dbt_invocation_id"] == "inv-abc-123"
     assert summary["dbt_models_passed"] == 21
     assert summary["dbt_tests_passed"] == 30
@@ -305,8 +307,14 @@ def test_execution_summary_includes_metricflow_metadata(tmp_path: Path):
     assert summary["mf_returncode"] == 0
     assert summary["mf_duration_seconds"] == 4.56
     assert summary["mf_log_path"] == "/opt/airflow/staging/runs/e2e-summary123456/metricflow/logs"
-    assert summary["mf_stdout_path"] == "/opt/airflow/staging/runs/e2e-summary123456/metricflow/stdout.log"
-    assert summary["mf_stderr_path"] == "/opt/airflow/staging/runs/e2e-summary123456/metricflow/stderr.log"
+    assert (
+        summary["mf_stdout_path"]
+        == "/opt/airflow/staging/runs/e2e-summary123456/metricflow/stdout.log"
+    )
+    assert (
+        summary["mf_stderr_path"]
+        == "/opt/airflow/staging/runs/e2e-summary123456/metricflow/stderr.log"
+    )
     assert summary["mf_target"] == "dev"
     assert summary["failed_tasks"] == []
     assert summary["status"] == "SUCCESS"
@@ -351,7 +359,10 @@ def test_failure_callback_logs_redacted_diagnostics_and_never_raises(caplog):
 
     ctx = {
         "dag": SimpleNamespace(dag_id="retail_analytics_lakehouse"),
-        "dag_run": SimpleNamespace(run_id="manual__2026-12-10T00:00:00+00:00", logical_date="2026-12-10"),
+        "dag_run": SimpleNamespace(
+            run_id="manual__2026-12-10T00:00:00+00:00",
+            logical_date="2026-12-10",
+        ),
         "task_instance": SimpleNamespace(task_id="run_metricflow_validation"),
         "logical_date": "2026-12-10T00:00:00+00:00",
         "exception": RuntimeError(f"Connection failed with token={secret}"),
