@@ -13,7 +13,6 @@ import yaml
 from ingestion.airflow_planner import redact_secrets
 
 DAG_FILE = Path(__file__).resolve().parents[2] / "dags" / "retail_analytics_lakehouse_dag.py"
-DBT_PROFILES_FILE = Path(__file__).resolve().parents[2] / "dbt" / ".profiles" / "profiles.yml"
 DBT_PROFILES_EXAMPLE = Path(__file__).resolve().parents[2] / "dbt" / "profiles.yml.example"
 
 
@@ -347,8 +346,7 @@ def test_execution_summary_includes_metricflow_metadata(tmp_path: Path):
 
 
 def test_dbt_profile_default_target_is_dev_for_metricflow():
-    profile_path = DBT_PROFILES_FILE if DBT_PROFILES_FILE.exists() else DBT_PROFILES_EXAMPLE
-    profiles = yaml.safe_load(profile_path.read_text(encoding="utf-8"))
+    profiles = yaml.safe_load(DBT_PROFILES_EXAMPLE.read_text(encoding="utf-8"))
     assert profiles["retail_analytics_lakehouse"]["target"] == "dev"
     assert "dev" in profiles["retail_analytics_lakehouse"]["outputs"]
 
