@@ -11,7 +11,7 @@ pip install -e ".[dev]"
 
 ## 2. Required Environment Variables
 
-Copy `.env.example` to `.env` (never commit `.env` or `dbt/profiles.yml`):
+Copy `.env.example` to `.env` (never commit `.env` or `dbt/.profiles/profiles.yml`, copied from `dbt/profiles.yml.example`):
 
 | Variable | Purpose |
 |---|---|
@@ -29,7 +29,7 @@ Triggered on `push` and `pull_request` to `main` / `master`:
 - Creates an isolated Python 3.11 `.venv` and runs `pip install -e ".[dev]"`.
 - Runs `ruff check .` (linting).
 - Runs `pytest tests/unit -v` (all offline unit tests; no PostgreSQL or Databricks required).
-- Runs `dbt parse` offline against `dbt/profiles.yml.example` using placeholder environment variables (no production credentials).
+- Runs `dbt parse --no-partial-parse` offline against `dbt/profiles.yml.example` using placeholder environment variables (no production credentials) and verifies `dbt/target/semantic_manifest.json` (`4` semantic models, `8` metrics, `1` time spine).
 
 ## 4. Databricks Authentication & Permissions
 
@@ -68,6 +68,9 @@ databricks bundle deploy -c deployment\databricks.yml -t dev
      dbt build --project-dir dbt --profiles-dir <path_to_profiles_dir>
      ```
 
+3. **Containerized Apache Airflow Orchestration:**
+   See [Airflow Quickstart](../operations/airflow_quickstart.md), [Airflow Operational Runbook](../operations/airflow_runbook.md), and [Artifact Retention](../operations/artifact_retention.md) for Docker Compose setup, DAG execution, and retention cleanup.
+
 ## 7. Validation Commands & Checks
 
 - **Local offline validation:**
@@ -75,6 +78,10 @@ databricks bundle deploy -c deployment\databricks.yml -t dev
   .\.venv\Scripts\ruff.exe check .
   .\.venv\Scripts\pytest.exe tests\unit -v
   dbt parse --project-dir dbt --profiles-dir <ci_profiles_dir>
+  ```
+- **Live semantic validation (when SQL Warehouse is configured):**
+  ```powershell
+  .\.venv\Scripts\mf.exe validate-configs --project-dir dbt --profiles-dir <path_to_profiles_dir>
   ```
 - **Bronze / Silver / Gold reconciliation invariants:**
   - `audit.ingestion_batch_log`: all 6 datasets `status = 'SUCCESS'`

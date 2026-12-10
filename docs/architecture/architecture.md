@@ -2,7 +2,7 @@
 
 ## 1. End-to-End Architecture
 
-The pipeline separates **local control-plane and extraction work** (Python 3.11) from **cloud compute and storage** (Databricks Serverless, Unity Catalog, Delta Lake, and Serverless SQL Warehouse), coordinated by `scripts/run_e2e.py`.
+The pipeline separates **local control-plane and extraction work** (Python 3.11) from **cloud compute and storage** (Databricks Serverless, Unity Catalog, Delta Lake, and Serverless SQL Warehouse), coordinated either by the local CLI (`scripts/run_e2e.py`) or containerized Apache Airflow `2.10.4` (`dags/retail_analytics_lakehouse_dag.py`).
 
 ```mermaid
 flowchart LR
@@ -56,7 +56,7 @@ flowchart LR
 
 | Boundary | Components | Responsibilities |
 |---|---|---|
-| **Local Orchestrator (`scripts/run_e2e.py`)** | Preflight, lock, watermark lookup, extraction, upload, job orchestration, subprocess runner | Acquires exclusive local lock (`staging/.e2e_pipeline.lock`), checks active Databricks job runs, resolves per-dataset watermarks, invokes `extract_dataset_to_parquet()` and `upload_batch_to_volume()`, triggers and monitors the Databricks job with bounded cancellation on timeout/interrupt, and runs `dbt build` + `mf validate-configs` with UTF-8 subprocess handling and secret redaction. |
+| **Local Orchestrator (`scripts/run_e2e.py` or `dags/retail_analytics_lakehouse_dag.py`)** | Preflight, lock/planner, watermark lookup, extraction, upload, job orchestration, subprocess runner | `scripts/run_e2e.py` acquires `staging/.e2e_pipeline.lock`; Airflow (`docker-compose.yml`, `LocalExecutor`) uses `ingestion/airflow_planner.py`, `DatabricksRunNowOperator`, and `/opt/airflow/dbt_venv`. Both check active Databricks runs, resolve watermarks, invoke `extract_dataset_to_parquet()` and `upload_batch_to_volume()`, run Databricks Bronze/Silver, and execute `dbt build` + `mf validate-configs` with secret redaction. |
 | **Databricks Serverless Job (`lakehouse/jobs/run_bronze_and_silver.py`)** | `DatabricksSparkBatchExecutor`, `DatabricksSparkSilverExecutor` | Runs inside Databricks Serverless (`client: "2"`). Uses `resolve_repo_root()` (supporting both `__file__` and `ipykernel` `exec` contexts without `__file__`) and executes Bronze `MERGE` + chunked Silver curation across `DATASET_ORDER`. |
 | **Databricks Serverless SQL Warehouse** | `dbt-databricks`, `mf validate-configs`, Power BI Desktop, watermark lookup | Serves SQL execution for `control.bronze_watermarks` reads, Gold table materialization, 30 dbt tests, MetricFlow live warehouse validation, and Power BI Import refreshes. |
 
@@ -90,3 +90,6 @@ flowchart LR
 - [Data Flow, Replay Safety & Reliability](data_flow_and_reliability.md)
 - [Metric Governance Matrix](metric_governance_matrix.md)
 - [Deployment & Operations Guide](../deployment/README.md)
+- [Airflow Quickstart](../operations/airflow_quickstart.md)
+- [Airflow Operational Runbook](../operations/airflow_runbook.md)
+- [Power BI Serving Guide](../../bi_serving/powerbi/README.md)

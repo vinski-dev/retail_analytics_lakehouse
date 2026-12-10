@@ -2,8 +2,8 @@
 
 This runbook documents safe operation, diagnostics, recovery, data integrity verification, and security maintenance for the **Retail Analytics Lakehouse** Apache Airflow `2.10.4` (`LocalExecutor`) Docker Compose deployment.
 
-- **DAG ID:** `retail_analytics_lakehouse` (`schedule=None`, paused by default)
-- **Host Airflow UI:** `http://localhost:8082` (configured via `AIRFLOW_WEBSERVER_PORT=8082` in `.env`)
+- **DAG IDs:** `retail_analytics_lakehouse` (main pipeline, `schedule=None`, paused by default) and `retail_analytics_failure_observability_test` (isolated failure-path validation DAG, `schedule=None`, paused by default)
+- **Host Airflow UI:** `http://localhost:<AIRFLOW_WEBSERVER_PORT>` (`8080` default in `.env.example`, or e.g. `8082` if overridden in `.env`)
 - **Supporting docs:** [airflow_quickstart.md](airflow_quickstart.md) | [artifact_retention.md](artifact_retention.md)
 
 > **Production Warning:** Do **not** enable automatic scheduling (`schedule=None`) or attempt `target="prod"` runs until a dedicated production Databricks job ID, production catalog/warehouse credentials, secret manager integration, and automated retention are configured. The DAG intentionally blocks `target="prod"` in `resolve_databricks_job_id_for_target` and `validate_dbt_target`.
@@ -35,7 +35,7 @@ docker compose stop
 # [Read-only] Check container statuses and healthchecks
 docker compose ps -a
 
-# [Read-only] Check webserver (port 8080 inside container -> 8082 on host) and scheduler (8974)
+# [Read-only] Check webserver (port 8080 inside container -> AIRFLOW_WEBSERVER_PORT on host) and scheduler (8974)
 docker compose exec -T airflow-webserver curl -f http://localhost:8080/health
 docker compose exec -T airflow-scheduler curl -f http://localhost:8974/health
 
@@ -116,7 +116,7 @@ Get-Content ".\staging\runs\$pipelineRunId\execution_summary.json" -Raw | Conver
 
 ### Inspect Summary XCom (Airflow UI or CLI)
 
-- **Airflow UI:** `http://localhost:8082` -> **DAGs** -> `retail_analytics_lakehouse` -> select run -> `publish_execution_summary` -> **XCom** tab.
+- **Airflow UI:** `http://localhost:<AIRFLOW_WEBSERVER_PORT>` -> **DAGs** -> `retail_analytics_lakehouse` -> select run -> `publish_execution_summary` -> **XCom** tab.
 - **CLI (Read-only):**
 
 ```powershell
@@ -147,14 +147,14 @@ docker compose exec -T airflow-scheduler python -c "import json; from airflow.mo
 ## 6. Interrupted Ingestion Plan Recovery
 
 - **Storage path:** `./staging/runs/<pipeline_run_id>/ingestion_plan.json`.
-- **Identity mapping:** `pipeline_run_id` is deterministically hashed from `dag_run_id` (`e2e-<12-hex>` via `build_pipeline_run_id(dag_run_id)`).
+- **Identity mapping:** `pipeline_run_id` is deterministically hashed from `dag_run_id` (`e2e-<12-hex>` via `build_pipeline_run_id(dag_run_id)`). Leave `pipeline_run_id` blank when triggering from the Airflow UI—do **not** pass literal `"null"`, which writes artifacts to `staging/runs/null/`.
 - **Plan reuse:** On task retry within the **same** `dag_run_id`, `resolve_or_load_ingestion_plan()` loads and validates the existing `ingestion_plan.json` (`validate_persisted_plan`) rather than re-querying watermarks.
 - **New DAG run:** Triggering a **new** manual DAG run generates a new `dag_run_id` -> new `pipeline_run_id` -> new `ingestion_plan.json` queried from current `bronze_watermarks` and `MAX(source_updated_at)`.
 - **Do not manually edit `ingestion_plan.json`:** `validate_persisted_plan()` recomputes `effective_watermark_start` and `expected_extract_batch_id` (UUIDv5) and raises `ValueError` on any mismatch.
 - **Interval backfill limitation:** The planner queries current `bronze_watermarks` and source `MAX(watermark_column)` rather than Airflow `logical_date`/`data_interval_start`, so interval-based historical backfills are **not** supported.
 - **Retry vs. new run:**
   - If extraction/upload fails on a transient error (network/timeout), clearing `extract_and_upload_sources` in the **same** DAG run is safe: deterministic batch IDs and `upload_batch_to_volume` checksum checks skip already-committed identical files and fail fast on `BatchConflictError`.
-  - If Databricks succeeds (`992770395686932`, etc.) and a later task (`run_dbt_build_and_test` or `run_metricflow_validation`) fails, clear **only** the failed downstream task—do not re-trigger a full DAG run unless new source data needs extraction.
+  - If Databricks succeeds (e.g., `<databricks_run_id>`) and a later task (`run_dbt_build_and_test` or `run_metricflow_validation`) fails, clear **only** the failed downstream task—do not re-trigger a full DAG run unless new source data needs extraction.
 
 ---
 
@@ -241,18 +241,18 @@ SELECT dataset_name, last_watermark, last_extract_batch_id, updated_at_utc
 FROM retail_lakehouse.control.bronze_watermarks
 ORDER BY dataset_name;
 
--- 4. Verify Silver run log has no unexpected FAILED or STARTED runs
+-- 5. Verify Silver run log has no unexpected FAILED or STARTED runs
 SELECT status, COUNT(*) AS run_count
 FROM retail_lakehouse.audit.silver_run_log
 GROUP BY status
 ORDER BY status;
 
--- 5. Verify Silver checkpoints across all 6 datasets
+-- 6. Verify Silver checkpoints across all 6 datasets
 SELECT dataset_name, last_ingested_at_utc, last_bronze_record_id, rows_processed, updated_at_utc
 FROM retail_lakehouse.control.silver_checkpoints
 ORDER BY dataset_name;
 
--- 6. Verify quarantine record count (expected 0 on clean runs)
+-- 7. Verify quarantine record count (expected 0 on clean runs)
 SELECT COUNT(*) AS quarantined_rows
 FROM retail_lakehouse.quarantine.silver_rejected_records;
 ```
@@ -263,7 +263,7 @@ FROM retail_lakehouse.quarantine.silver_rejected_records;
 
 - **Configuration:** `AIRFLOW_ALERT_WEBHOOK_URL` in `.env` (gitignored). Empty or unset disables notifications (`DISABLED` status, no HTTP requests).
 - **Best-effort:** Failure (`pipeline_failure`) and completion (`pipeline_completion`) notifications use a 5-second timeout and never mask task errors, alter DAG status, or block `execution_summary.json` persistence.
-- **Source of truth:** The Airflow UI (`http://localhost:8082`), Airflow task logs, and `./staging/runs/<pipeline_run_id>/execution_summary.json` remain the authoritative source of truth.
+- **Source of truth:** The Airflow UI (`http://localhost:<AIRFLOW_WEBSERVER_PORT>`), Airflow task logs, and `./staging/runs/<pipeline_run_id>/execution_summary.json` remain the authoritative source of truth.
 - **Disabling notifications:** Clear `AIRFLOW_ALERT_WEBHOOK_URL=` in `.env` and recreate the Airflow services:
 
 ```powershell

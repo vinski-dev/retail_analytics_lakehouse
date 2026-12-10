@@ -16,7 +16,7 @@ For full operational procedures (manual `dev` runs, failure diagnosis, task reco
    - `AIRFLOW_WWW_USER_USERNAME`, `AIRFLOW_WWW_USER_PASSWORD` (set a strong local password; never commit `.env`)
    - `AIRFLOW__CORE__FERNET_KEY` (generate via `python -c "import base64, os; print(base64.urlsafe_b64encode(os.urandom(32)).decode())"`)
    - `AIRFLOW__WEBSERVER__SECRET_KEY` (generate via `python -c "import secrets; print(secrets.token_urlsafe(48))"`)
-   - **Connections:** Configure credentials via environment variables (`AIRFLOW_CONN_DATABRICKS_DEFAULT`, `PG*`) in `.env`. Never commit secrets.
+   - **Connections:** Set `DATABRICKS_HOST`, `DATABRICKS_TOKEN`, `DATABRICKS_HTTP_PATH`, `DATABRICKS_CATALOG`, and `PG*` (`PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, `PGPASSWORD`) in `.env`. `docker-compose.yml` automatically derives `AIRFLOW_CONN_DATABRICKS_DEFAULT` from `DATABRICKS_HOST`/`DATABRICKS_TOKEN` and defaults container `PGHOST` to `${AIRFLOW_PGHOST:-host.docker.internal}`. Never commit secrets.
 
 ---
 
@@ -33,7 +33,7 @@ docker compose up -d
 ```
 
 - **Airflow Web UI:** `http://localhost:<AIRFLOW_WEBSERVER_PORT>` (e.g., `http://localhost:8082` when `AIRFLOW_WEBSERVER_PORT=8082` in `.env`, or `8080` by default).
-- **DAG ID:** `retail_analytics_lakehouse` (paused by default; `schedule=None`).
+- **DAG IDs:** `retail_analytics_lakehouse` (main pipeline, paused by default; `schedule=None`) and `retail_analytics_failure_observability_test` (isolated failure-path validation DAG, paused by default; `schedule=None`).
 
 ---
 
