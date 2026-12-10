@@ -249,8 +249,10 @@ def _cmd_list(
     for s in summaries:
         d = s.data
         start_ts = str(d.get("run_started_at_utc") or "N/A")
-        dur = str(d.get("total_duration_seconds") if d.get("total_duration_seconds") is not None else "N/A")
-        failed_cnt = len(d.get("failed_tasks") or []) if isinstance(d.get("failed_tasks"), list) else 0
+        dur_val = d.get("total_duration_seconds")
+        dur = str(dur_val if dur_val is not None else "N/A")
+        failed_list = d.get("failed_tasks")
+        failed_cnt = len(failed_list or []) if isinstance(failed_list, list) else 0
         ds_cnt = d.get("ingestion_datasets")
         if ds_cnt is None and isinstance(d.get("dataset_results"), list):
             ds_cnt = len(d["dataset_results"])
@@ -333,12 +335,15 @@ def _cmd_show(runs_root: Path, pipeline_run_id: str, secrets: list[str]) -> int:
             f"status={d.get('databricks_status', 'N/A')} "
             f"url={d.get('databricks_run_page_url', 'N/A')}",
             f"dbt: status={d.get('dbt_status', 'N/A')} target={d.get('dbt_target', 'N/A')} "
-            f"version={d.get('dbt_version', 'N/A')} invocation_id={d.get('dbt_invocation_id', 'N/A')} "
+            f"version={d.get('dbt_version', 'N/A')} "
+            f"invocation_id={d.get('dbt_invocation_id', 'N/A')} "
             f"duration_s={d.get('dbt_duration_seconds', 'N/A')} "
             f"models={d.get('dbt_models_passed', 'N/A')}/{d.get('dbt_models_count', 'N/A')} "
             f"tests={d.get('dbt_tests_passed', 'N/A')}/{d.get('dbt_tests_count', 'N/A')}",
-            f"metricflow: status={d.get('mf_status', 'N/A')} target={d.get('mf_target', 'N/A')} "
-            f"returncode={d.get('mf_returncode', 'N/A')} duration_s={d.get('mf_duration_seconds', 'N/A')}",
+            f"metricflow: status={d.get('mf_status', 'N/A')} "
+            f"target={d.get('mf_target', 'N/A')} "
+            f"returncode={d.get('mf_returncode', 'N/A')} "
+            f"duration_s={d.get('mf_duration_seconds', 'N/A')}",
         ]
     )
     print(_redact_text("\n".join(lines), secrets))

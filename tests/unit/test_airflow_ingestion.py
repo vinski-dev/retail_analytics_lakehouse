@@ -6,11 +6,9 @@ from pathlib import Path
 from unittest.mock import MagicMock
 
 import pytest
-from databricks.sdk.errors import NotFound
 
 from ingestion.airflow_planner import (
     DATASET_ORDER,
-    IngestionPlan,
     build_pipeline_run_id,
     execute_ingestion_plan,
     get_plan_path,
@@ -127,6 +125,12 @@ def test_pipeline_run_id_is_deterministic_and_matches_e2e_format():
     assert id1 != id3
     assert id1.startswith("e2e-")
     assert len(id1) == 16
+    assert build_pipeline_run_id("manual__2026-12-08T11:31:00+00:00", "null") == id1
+    assert build_pipeline_run_id("manual__2026-12-08T11:31:00+00:00", " None ") == id1
+    assert (
+        build_pipeline_run_id("manual__2026-12-08T11:31:00+00:00", "custom-run-1")
+        == "custom-run-1"
+    )
 
 
 def test_resolve_ingestion_plan_six_datasets_overlap_and_full_snapshot(
@@ -164,7 +168,10 @@ def test_resolve_ingestion_plan_six_datasets_overlap_and_full_snapshot(
     by_name = {d.dataset_name: d for d in plan.datasets}
     # Incremental datasets preserve 3-day overlap
     assert by_name["pos_sales"].watermark_start == wm_start.isoformat()
-    assert by_name["pos_sales"].effective_watermark_start == datetime(2026, 1, 7, 0, 0, 0).isoformat()
+    assert (
+        by_name["pos_sales"].effective_watermark_start
+        == datetime(2026, 1, 7, 0, 0, 0).isoformat()
+    )
     assert by_name["pos_sales"].watermark_end == wm_end.isoformat()
 
     # Full snapshot has no watermarks
@@ -230,7 +237,7 @@ def test_resolve_ingestion_plan_rejects_corrupted_existing_plan(
     plan_path.parent.mkdir(parents=True, exist_ok=True)
     plan_path.write_text('{"pipeline_run_id": "wrong"}', encoding="utf-8")
 
-    with pytest.raises(Exception):
+    with pytest.raises(ValueError):
         resolve_or_load_ingestion_plan(
             pipeline_run_id=pipeline_run_id,
             dag_run_id="manual__tamper-test",
@@ -302,7 +309,10 @@ def test_execute_ingestion_plan_sequential_no_changes_and_batch_id_stability(
 
     def fake_upload(batch_dir: Path, settings: DatabricksSettings, client=None) -> str:
         uploaded_datasets.append(batch_dir.parent.name)
-        return f"/Volumes/retail_lakehouse/bronze/raw_extracts/{batch_dir.parent.name}/{batch_dir.name}"
+        return (
+            f"/Volumes/retail_lakehouse/bronze/raw_extracts/"
+            f"{batch_dir.parent.name}/{batch_dir.name}"
+        )
 
     monkeypatch.setattr("ingestion.airflow_planner.extract_dataset_to_parquet", fake_extract)
     monkeypatch.setattr("ingestion.airflow_planner.upload_batch_to_volume", fake_upload)

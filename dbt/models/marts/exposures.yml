@@ -1,0 +1,46 @@
+version: 2
+
+exposures:
+  - name: retail_analytics_powerbi_dashboard
+    type: dashboard
+    maturity: medium
+    description: "Power BI Desktop PBIP semantic model and executive retail dashboard (Import mode)."
+    depends_on:
+      - ref('dim_date')
+      - ref('dim_store')
+      - ref('dim_product')
+      - ref('dim_product_pricing')
+      - ref('fct_pos_sales')
+      - ref('fct_inventory_movements')
+      - ref('mart_daily_sales')
+      - ref('mart_store_performance')
+      - ref('mart_product_performance')
+      - ref('mart_inventory_position')
+      - ref('mart_inventory_movement_analysis')
+      - ref('mart_stock_replenishment')
+      - ref('mart_price_realization')
+    owner:
+      name: Retail Analytics Data Engineering
+      email: data-eng@retail-analytics.local
+
+  - name: retail_analytics_bi_csv_extracts
+    type: application
+    maturity: medium
+    description: "Read-only CSV extract exporter (bi_serving/export_bi_extracts.py) serving all 13 Gold tables."
+    depends_on:
+      - ref('dim_date')
+      - ref('dim_store')
+      - ref('dim_product')
+      - ref('dim_product_pricing')
+      - ref('fct_pos_sales')
+      - ref('fct_inventory_movements')
+      - ref('mart_daily_sales')
+      - ref('mart_store_performance')
+      - ref('mart_product_performance')
+      - ref('mart_inventory_position')
+      - ref('mart_inventory_movement_analysis')
+      - ref('mart_stock_replenishment')
+      - ref('mart_price_realization')
+    owner:
+      name: Retail Analytics Data Engineering
+      email: data-eng@retail-analytics.local

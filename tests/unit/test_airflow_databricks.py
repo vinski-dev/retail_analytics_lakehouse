@@ -16,7 +16,10 @@ def _load_guard_function():
     source = DAG_FILE.read_text(encoding="utf-8")
     tree = ast.parse(source)
     for node in tree.body:
-        if isinstance(node, ast.FunctionDef) and node.name == "resolve_databricks_job_id_for_target":
+        if (
+            isinstance(node, ast.FunctionDef)
+            and node.name == "resolve_databricks_job_id_for_target"
+        ):
             ns = {"DATABRICKS_BRONZE_SILVER_JOB_ID": 878131971175656}
             exec(compile(ast.Module(body=[node], type_ignores=[]), str(DAG_FILE), "exec"), ns)
             return ns["resolve_databricks_job_id_for_target"]
@@ -63,7 +66,7 @@ def test_airflow_databricks_operator_wiring_and_execution_with_mocks():
         "publish_execution_summary",
     ]
     assert list(dag.task_ids) == expected_tasks or set(dag.task_ids) == set(expected_tasks)
-    for upstream, downstream in zip(expected_tasks, expected_tasks[1:]):
+    for upstream, downstream in zip(expected_tasks, expected_tasks[1:], strict=False):
         assert downstream in dag.get_task(upstream).downstream_task_ids
 
     op = dag.get_task("run_databricks_bronze_silver")

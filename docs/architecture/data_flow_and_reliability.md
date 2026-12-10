@@ -12,6 +12,7 @@ This document details how the Retail Analytics Lakehouse guarantees deterministi
   dataset_name | extract_mode | effective_start | watermark_end | logical_run_key
   ```
 - `scripts/run_e2e.py` passes `logical_run_key = f"e2e-{target}"` (e.g., `e2e-dev`) rather than the per-run `pipeline_run_id` UUID (`e2e-<hex>`).
+- `ingestion/airflow_planner.py` (Airflow DAG) passes `logical_run_key = f"airflow-{target}-{pipeline_run_id}"`, persisted in `staging/runs/<pipeline_run_id>/ingestion_plan.json` so retries within the same `dag_run_id` reuse the same batch IDs.
 - **Result:** Re-running the same dataset and watermark window produces the exact same `extract_batch_id`, enabling idempotent local staging, Volume upload, and Bronze audit checks, while distinct watermark windows produce distinct `extract_batch_id` values.
 
 ### Bronze Record ID (`_bronze_record_id`)
@@ -114,7 +115,7 @@ On incremental overlap runs, **extracted batch row counts** differ from **final 
 ## 7. Failure & Recovery Behavior
 
 - **Fail-Fast Stage Propagation:** Failure in `preflight_databricks`, `watermark_lookup`, `extract_parquet`, `upload_volume`, `databricks_bronze_silver`, `dbt_build`, or `metricflow_validate` halts downstream stages immediately.
-- **Lock & Report Guarantees:** `staging/.e2e_pipeline.lock` is always released and `staging/runs/<pipeline_run_id>.json` (with secret redaction) is always written in `finally:`, including on `TimeoutError` (`TIMED_OUT`) and `KeyboardInterrupt` (`CANCELED`, exit code `130`).
+- **Lock & Report Guarantees:** For `run_e2e.py`, `staging/.e2e_pipeline.lock` is always released and `staging/runs/<pipeline_run_id>.json` (with secret redaction) is always written in `finally:`, including on `TimeoutError` (`TIMED_OUT`) and `KeyboardInterrupt` (`CANCELED`, exit code `130`). For Airflow runs, `publish_execution_summary` (`trigger_rule="all_done"`) writes `staging/runs/<pipeline_run_id>/execution_summary.json`.
 - **Databricks Cancellation:** On timeout or interrupt during the Databricks job stage, `run_e2e.py` requests `jobs.cancel_run()`, waits up to 30 seconds for terminal confirmation, and records `cancellation_requested` and `cancellation_confirmed` in the JSON report.
 - **Safe Rerun:** Because Bronze `MERGE`, Volume upload, Silver checkpoints, and `dbt build` are all idempotent, re-running `python -m scripts.run_e2e` after resolving a transient failure safely resumes without duplicating records.
 
@@ -126,3 +127,5 @@ On incremental overlap runs, **extracted batch row counts** differ from **final 
 - [System Architecture](architecture.md)
 - [Metric Governance Matrix](metric_governance_matrix.md)
 - [Deployment & Operations Guide](../deployment/README.md)
+- [Airflow Operational Runbook](../operations/airflow_runbook.md)
+- [Artifact Retention](../operations/artifact_retention.md)

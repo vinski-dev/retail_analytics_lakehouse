@@ -4,10 +4,17 @@ sources:
   - name: silver
     catalog: "{{ env_var('DATABRICKS_CATALOG', 'retail_lakehouse') }}"
     schema: silver
+    config:
+      loaded_at_field: _silver_processed_at
+      freshness:
+        warn_after: { count: 48, period: hour }
+        error_after: { count: 168, period: hour }
     tables:
       - name: dim_store_history
       - name: dim_product_history
       - name: dim_product_pricing
       - name: fact_inventory_opening_snapshot
+        config:
+          freshness: null
       - name: fact_inventory_movements
       - name: fact_pos_sales

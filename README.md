@@ -28,6 +28,7 @@ For the full system diagram, local-vs-Databricks execution boundaries, and desig
 |---|---|
 | **PostgreSQL (`retail_source`)** | Read-only operational source system (`master_data`, `inventory`, `pos` schemas). |
 | **Python 3.11 (`psycopg3`, `pyarrow`, `pydantic`)** | Schema-drift checks, deterministic batch/record hashing, Parquet generation, and E2E orchestration (`ingestion/`, `scripts/run_e2e.py`). |
+| **Apache Airflow (`2.10.4`, Docker Compose)** | Containerized `LocalExecutor` DAG (`dags/retail_analytics_lakehouse_dag.py`) with retry-stable ingestion planning, `DatabricksRunNowOperator`, isolated `dbt_venv`, and execution summaries. |
 | **Databricks Unity Catalog Volumes** | Immutable landing zone for staged Parquet batches, manifests, and `_SUCCESS` markers. |
 | **Databricks Serverless & Delta Lake (PySpark)** | Replay-safe Bronze `MERGE` ingestion, Silver SCD2/pricing/fact curation, quarantine routing, and checkpointing (`lakehouse/`). |
 | **dbt-databricks** | SQL-first Gold layer (`staging` views → `intermediate` views → `marts` tables) and automated schema/reconciliation tests (`dbt/`). |
@@ -85,7 +86,7 @@ Verified on E2E run **`e2e-a66221894335`** (`SUCCESS`, `424.18s`, all 7 stages p
 
 ## Running Locally
 
-Follow [docs/deployment/README.md](docs/deployment/README.md) to set up `.venv`, copy `.env.example` to `.env`, configure `profiles.yml`, and deploy the Databricks Asset Bundle (`deployment/databricks.yml`).
+Follow [docs/deployment/README.md](docs/deployment/README.md) to set up `.venv`, copy `.env.example` to `.env`, configure `dbt/.profiles/profiles.yml`, and deploy the Databricks Asset Bundle (`deployment/databricks.yml`). For containerized Airflow orchestration, see [docs/operations/airflow_quickstart.md](docs/operations/airflow_quickstart.md).
 
 ```powershell
 # Offline validation (lint + unit tests)
@@ -117,4 +118,7 @@ Follow [docs/deployment/README.md](docs/deployment/README.md) to set up `.venv`,
 - [Data Flow, Replay Safety & Reliability](docs/architecture/data_flow_and_reliability.md)
 - [Metric Governance Matrix](docs/architecture/metric_governance_matrix.md)
 - [Deployment & Operations Guide](docs/deployment/README.md)
+- [Airflow Quickstart](docs/operations/airflow_quickstart.md)
+- [Airflow Operational Runbook](docs/operations/airflow_runbook.md)
+- [Airflow & Staging Artifact Retention](docs/operations/artifact_retention.md)
 - [Power BI Serving Guide](bi_serving/powerbi/README.md)
