@@ -1,0 +1,103 @@
+table dim_product
+	lineageTag: c8ac8f9b-f8e7-4ea5-9349-bdbbbed005cf
+
+	column product_sk
+		dataType: string
+		lineageTag: fd401452-5f23-4799-9b9f-a4721ff704c1
+		summarizeBy: none
+		sourceColumn: product_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_id
+		dataType: string
+		lineageTag: 1ce19c46-0d72-4b29-bd40-aa574e6c0219
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_name
+		dataType: string
+		lineageTag: bae32afc-8c85-405e-a9b3-27599401c955
+		summarizeBy: none
+		sourceColumn: product_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column category_id
+		dataType: string
+		lineageTag: b68dcd77-c11e-4946-88e3-11f99d3b926d
+		summarizeBy: none
+		sourceColumn: category_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column category_name
+		dataType: string
+		lineageTag: 73446913-12bd-4448-bd68-12cfb1c0ea2e
+		summarizeBy: none
+		sourceColumn: category_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column brand
+		dataType: string
+		lineageTag: 828abe95-1679-475c-a775-b79c1d4d02ca
+		summarizeBy: none
+		sourceColumn: brand
+
+		annotation SummarizationSetBy = Automatic
+
+	column unit_of_measure
+		dataType: string
+		lineageTag: 1e3c0a4b-eb46-412f-bc5f-b68cca9fb77d
+		summarizeBy: none
+		sourceColumn: unit_of_measure
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_status
+		dataType: string
+		lineageTag: a61546a5-00c8-4d94-88a8-307f76ba8974
+		summarizeBy: none
+		sourceColumn: product_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_version
+		dataType: int64
+		formatString: 0
+		lineageTag: 01025f7d-0bd5-4dd2-b15c-b7a366a8eb40
+		summarizeBy: sum
+		sourceColumn: source_version
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_updated_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 553fe560-b4ee-4910-8171-fb0114d3fd39
+		summarizeBy: none
+		sourceColumn: source_updated_at
+
+		variation Variation
+			isDefault
+			relationship: 39976d7e-331f-490c-9301-b567eac2a440
+			defaultHierarchy: LocalDateTable_33d98ce2-5eb1-4bd7-96a8-ef336937194c.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_product = m
+		mode: import
+		source =
+				let
+				  Source = DatabricksMultiCloud.Catalogs("dbc-486fe881-e35e.cloud.databricks.com", "/sql/1.0/warehouses/dcee0e7cdff37bc1", [Catalog = null, Database = null, QueryTags = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0", Protocol = null]),
+				  #"Navigation 1" = Source{[Name = "retail_lakehouse", Kind = "Database"]}[Data],
+				  #"Navigation 2" = #"Navigation 1"{[Name = "gold", Kind = "Schema"]}[Data],
+				  #"Navigation 3" = #"Navigation 2"{[Name = "dim_product", Kind = "Table"]}[Data]
+				in
+				  #"Navigation 3"
+
+	annotation PBI_ResultType = Exception
+

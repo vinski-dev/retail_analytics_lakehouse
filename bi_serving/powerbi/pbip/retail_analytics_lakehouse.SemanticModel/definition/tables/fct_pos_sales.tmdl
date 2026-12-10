@@ -1,0 +1,303 @@
+table fct_pos_sales
+	lineageTag: d0eb1c12-7900-436a-b224-e44e11485065
+
+	measure 'Recognized Net Sales' =
+			CALCULATE (
+			    SUM ( 'fct_pos_sales'[net_line_amount] ),
+			    'fct_pos_sales'[is_recognized_sale] = TRUE ()
+			)
+		formatString: ₱#,##0.00
+		lineageTag: 755ddc6a-6159-4474-ab74-402f46b4f67b
+
+	measure 'Recognized Units Sold' = CALCULATE(SUM(fct_pos_sales[quantity]), fct_pos_sales[is_recognized_sale]=TRUE())
+		formatString: #,##0.00
+		lineageTag: 5103b534-c219-4ea5-b422-6168e7f7ea2c
+
+	measure 'Average Basket Value' =
+			DIVIDE (
+			    [Recognized Net Sales],
+			    CALCULATE (
+			        DISTINCTCOUNT ( 'fct_pos_sales'[transaction_id] ),
+			        'fct_pos_sales'[is_recognized_sale] = TRUE ()
+			    ),
+			    0
+			)
+		formatString: ₱#,##0.00
+		lineageTag: c3779c67-0c27-4dba-af89-b145362031bb
+
+	measure 'Recognized Discount Amount' =
+			CALCULATE (
+			    SUM ( 'fct_pos_sales'[discount_amount] ),
+			    'fct_pos_sales'[is_recognized_sale] = TRUE ()
+			)
+		formatString: ₱#,##0.00
+		lineageTag: c86fde6b-b3ef-4fb0-8900-f3a5734c2963
+
+	measure 'Recognized Transactions' =
+			CALCULATE (
+			    DISTINCTCOUNT ( 'fct_pos_sales'[transaction_id] ),
+			    'fct_pos_sales'[is_recognized_sale] = TRUE ()
+			)
+		formatString: #,##0
+		lineageTag: f0432ffa-a715-489a-8ab3-78a633c10887
+
+	measure 'Discount Rate %' = DIVIDE ( [Recognized Discount Amount], [Recognized Gross Sales], 0 )
+		formatString: 0.00%
+		lineageTag: 93aff823-2881-40ae-b5c5-e919751dfe40
+
+	measure 'Recognized Gross Sales' =
+			CALCULATE (
+			    SUM ( 'fct_pos_sales'[gross_line_amount] ),
+			    'fct_pos_sales'[is_recognized_sale] = TRUE ()
+			)
+		formatString: ₱#,##0.00
+		lineageTag: b4d6127d-14e9-47bb-a163-63bad783dd7e
+
+	measure 'Catalog List Price (Avg)' = AVERAGE ( 'mart_price_realization'[catalog_price] )
+		formatString: ₱#,##0.00
+		lineageTag: f89f80ec-25dd-4332-a1cf-f9476ebe54f0
+
+	measure 'Realized Net Selling Price' = DIVIDE ( [Recognized Net Sales], [Recognized Units Sold], 0 )
+		formatString: ₱#,##0.000
+		lineageTag: 29316853-6065-4e9a-81b0-4bac907e0fe5
+
+	measure 'Opening Inventory Units' = SUM ( 'mart_inventory_position'[opening_quantity] )
+		formatString: #,##0.00
+		lineageTag: 47495eb4-f551-45a3-bb14-46f191e9a753
+
+	measure 'Receipt Units' =
+			
+			CALCULATE(
+			    SUM(fct_inventory_movements[signed_quantity]),
+			    fct_inventory_movements[movement_type] = "RECEIPT"
+			)
+		formatString: #,##0.00
+		lineageTag: fe0ea8c5-0f9f-4cad-827a-e7ec4af4935f
+
+	measure 'Return Units' =
+			CALCULATE(
+			    SUM(fct_inventory_movements[signed_quantity]),
+			    fct_inventory_movements[movement_type] = "RETURN"
+			)
+		formatString: #,##0.00
+		lineageTag: 90c21d93-d304-4d67-a349-250fa1840de7
+
+	measure 'Sale Movement Units' =
+			CALCULATE(
+			    SUMX(
+			        FILTER(
+			            fct_inventory_movements,
+			            fct_inventory_movements[movement_type] = "SALE"
+			        ),
+			        -fct_inventory_movements[signed_quantity]
+			    )
+			)
+		formatString: #,##0.00
+		lineageTag: c6e5cd72-f1fe-4e77-ab20-dc9c37a6f510
+
+	measure 'Out of Stock SKUs' =
+			CALCULATE (
+			    COUNTROWS ( 'mart_stock_replenishment' ),
+			    'mart_stock_replenishment'[stock_status] = "OUT_OF_STOCK"
+			)
+		formatString: #,##0
+		lineageTag: a82b167c-f462-40ba-9f93-1f1884d24127
+
+	measure 'Low Stock SKUs' =
+			CALCULATE (
+			    COUNTROWS ( 'mart_stock_replenishment' ),
+			    'mart_stock_replenishment'[stock_status] = "LOW_STOCK"
+			)
+		formatString: #,##0
+		lineageTag: c5fbfbb2-a9dd-40d0-8400-95e10b61e25d
+
+	measure 'Replenishment Risk Rate' =
+			DIVIDE (
+			    [Out of Stock SKUs] + [Low Stock SKUs],
+			    COUNTROWS ( 'mart_stock_replenishment' ),
+			    0
+			)
+		formatString: 0.00%
+		lineageTag: 281e44ae-6f60-4e50-a6c5-fef0f47dd864
+
+	measure 'Inventory Balance Variance' =
+			[On-Hand Inventory Units]
+			    - (
+			        [Opening Inventory Units] + [Receipt Units] + [Return Units]
+			            - [Sale Movement Units]
+			    )
+		formatString: #,##0.00
+		lineageTag: 62d6ce7c-e381-4cdc-8baa-c9d9131cf710
+
+	measure 'Status Banner' =
+			IF (
+			    ABS ( [Inventory Balance Variance] ) > 0.01 || [Out of Stock SKUs] > 0,
+			    "WARNING — CHECK INVENTORY VARIANCE OR STOCKOUTS",
+			    "HEALTHY — INVENTORY RECONCILED (4,249,300.26 UNITS)"
+			)
+		lineageTag: 37c8343b-dc52-44f5-a5d6-382b1bf9c55d
+
+	column transaction_id
+		dataType: string
+		lineageTag: 363e00e8-cae7-42d2-b2d7-223fb28787ac
+		summarizeBy: none
+		sourceColumn: transaction_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column line_number
+		dataType: int64
+		formatString: 0
+		lineageTag: 39cd6a52-230f-4956-93a3-a933157f532d
+		summarizeBy: sum
+		sourceColumn: line_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column store_id
+		dataType: string
+		lineageTag: a80713d5-4134-42b5-876f-fafba8e6e204
+		summarizeBy: none
+		sourceColumn: store_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_id
+		dataType: string
+		lineageTag: b11433ca-9588-4b07-b317-a74cd16370ad
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_id
+		dataType: string
+		lineageTag: e8c41223-cf4a-49a1-8c88-cd463131c606
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column pricing_sk
+		dataType: string
+		lineageTag: ecaa4059-254f-40cb-8f24-dec90261ae35
+		summarizeBy: none
+		sourceColumn: pricing_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column quantity
+		dataType: double
+		lineageTag: c3e871c2-66d8-46ae-b096-81755e5495ef
+		summarizeBy: sum
+		sourceColumn: quantity
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column unit_price
+		dataType: double
+		lineageTag: 02c16d28-5810-478a-938b-4bddc13efee5
+		summarizeBy: sum
+		sourceColumn: unit_price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column catalog_unit_price
+		dataType: double
+		lineageTag: bf43a9c2-678f-42ec-9ba6-f66af3af0163
+		summarizeBy: sum
+		sourceColumn: catalog_unit_price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column discount_amount
+		dataType: double
+		lineageTag: 68cd415c-1b40-4229-8d49-62afb56eae35
+		summarizeBy: sum
+		sourceColumn: discount_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column gross_line_amount
+		dataType: double
+		lineageTag: 68e545db-8e4b-4f8a-a636-fa4d17ab8f6c
+		summarizeBy: sum
+		sourceColumn: gross_line_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column net_line_amount
+		dataType: double
+		lineageTag: 38124c76-e850-435f-817f-1caf36d9c702
+		summarizeBy: sum
+		sourceColumn: net_line_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column status
+		dataType: string
+		lineageTag: 1218771b-36b2-499d-a571-5c38f20b884b
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_recognized_sale
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 4b40fb67-0369-451d-b576-b37050123538
+		summarizeBy: none
+		sourceColumn: is_recognized_sale
+
+		annotation SummarizationSetBy = Automatic
+
+	column transaction_timestamp
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: b5e1c7b9-655d-4733-9e3e-d50389c89f0d
+		summarizeBy: none
+		sourceColumn: transaction_timestamp
+
+		variation Variation
+			isDefault
+			relationship: b8d50991-266c-4abb-acd0-98ce92204d0b
+			defaultHierarchy: LocalDateTable_8c126c41-cf63-4061-9eed-879bed77879f.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column sales_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 875ff673-b3f6-4c42-900e-2f6be7b452ee
+		summarizeBy: none
+		sourceColumn: sales_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition fct_pos_sales = m
+		mode: import
+		source =
+				let
+				  Source = DatabricksMultiCloud.Catalogs("dbc-486fe881-e35e.cloud.databricks.com", "/sql/1.0/warehouses/dcee0e7cdff37bc1", [Catalog = null, Database = null, QueryTags = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0", Protocol = null]),
+				  #"Navigation 1" = Source{[Name = "retail_lakehouse", Kind = "Database"]}[Data],
+				  #"Navigation 2" = #"Navigation 1"{[Name = "gold", Kind = "Schema"]}[Data],
+				  #"Navigation 3" = #"Navigation 2"{[Name = "fct_pos_sales", Kind = "Table"]}[Data]
+				in
+				  #"Navigation 3"
+
+	annotation PBI_ResultType = Exception
+

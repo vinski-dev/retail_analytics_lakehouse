@@ -1,0 +1,142 @@
+table mart_product_performance
+	lineageTag: 21d13470-c2c0-4243-a35b-37316c26c46b
+
+	column product_id
+		dataType: string
+		lineageTag: b7d83d41-0735-4d9a-aab4-466118b8965b
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_name
+		dataType: string
+		lineageTag: 45d5c6b2-11c5-472a-80aa-a25fd6dd25a3
+		summarizeBy: none
+		sourceColumn: product_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column category_id
+		dataType: string
+		lineageTag: b5de6d46-337a-4567-9e1d-a6f4b1e3eaec
+		summarizeBy: none
+		sourceColumn: category_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column category_name
+		dataType: string
+		lineageTag: 145dcad4-1bea-4fd1-a6e2-ebf3c9568c53
+		summarizeBy: none
+		sourceColumn: category_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column brand
+		dataType: string
+		lineageTag: d558512e-eed8-42c0-b545-1d3fb05946e6
+		summarizeBy: none
+		sourceColumn: brand
+
+		annotation SummarizationSetBy = Automatic
+
+	column unit_of_measure
+		dataType: string
+		lineageTag: 5e036ee7-1731-4211-9a8c-be7a8bf96f41
+		summarizeBy: none
+		sourceColumn: unit_of_measure
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_status
+		dataType: string
+		lineageTag: 23ba2d58-7fef-4fa1-a2cd-845dd4fa976c
+		summarizeBy: none
+		sourceColumn: product_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column units_sold
+		dataType: double
+		lineageTag: 662f5ec0-c584-4d61-a2d7-43d31f6cd378
+		summarizeBy: sum
+		sourceColumn: units_sold
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column gross_sales_amount
+		dataType: double
+		lineageTag: 4d5e0ff0-dea5-4497-bff3-609bd78a6541
+		summarizeBy: sum
+		sourceColumn: gross_sales_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column discount_amount
+		dataType: double
+		lineageTag: b1c6d5b8-9e45-4da9-b51f-6da9b9cd9c2b
+		summarizeBy: sum
+		sourceColumn: discount_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column net_sales_amount
+		dataType: double
+		lineageTag: 24101b51-2592-4fcb-b259-d9a410084f38
+		summarizeBy: sum
+		sourceColumn: net_sales_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column avg_realized_unit_price
+		dataType: double
+		lineageTag: 4bb0f2ac-f5f2-461a-9863-d2f395a492f8
+		summarizeBy: sum
+		sourceColumn: avg_realized_unit_price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column return_units
+		dataType: double
+		lineageTag: fa75a792-e247-4bb3-a304-f38e7d6a7404
+		summarizeBy: sum
+		sourceColumn: return_units
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column return_rate
+		dataType: double
+		lineageTag: 00a395a4-6834-43f8-97a8-7f2746358428
+		summarizeBy: sum
+		sourceColumn: return_rate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition mart_product_performance = m
+		mode: import
+		source =
+				let
+				  Source = DatabricksMultiCloud.Catalogs("dbc-486fe881-e35e.cloud.databricks.com", "/sql/1.0/warehouses/dcee0e7cdff37bc1", [Catalog = null, Database = null, QueryTags = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0", Protocol = null]),
+				  #"Navigation 1" = Source{[Name = "retail_lakehouse", Kind = "Database"]}[Data],
+				  #"Navigation 2" = #"Navigation 1"{[Name = "gold", Kind = "Schema"]}[Data],
+				  #"Navigation 3" = #"Navigation 2"{[Name = "mart_product_performance", Kind = "Table"]}[Data]
+				in
+				  #"Navigation 3"
+
+	annotation PBI_ResultType = Exception
+

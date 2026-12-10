@@ -1,0 +1,94 @@
+table mart_stock_replenishment
+	lineageTag: d26cbf1f-ae29-4d64-8b92-49082b7a3a81
+
+	column store_id
+		dataType: string
+		lineageTag: a64a4778-2676-403b-8394-fb05c7bef44f
+		summarizeBy: none
+		sourceColumn: store_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column store_name
+		dataType: string
+		lineageTag: 6b5bbb4d-e2d4-4737-85ce-081b958b458b
+		summarizeBy: none
+		sourceColumn: store_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_id
+		dataType: string
+		lineageTag: ba695824-ad26-45e7-a6de-0511b8fe2908
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_name
+		dataType: string
+		lineageTag: 27cfb68b-de26-4399-b569-71f2deb2836f
+		summarizeBy: none
+		sourceColumn: product_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column category_name
+		dataType: string
+		lineageTag: 24d6ec4e-dc4b-4243-b8e4-34047a8f2bf5
+		summarizeBy: none
+		sourceColumn: category_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column on_hand_quantity
+		dataType: double
+		lineageTag: 80973f04-32c3-440b-85b6-537bd688c919
+		summarizeBy: sum
+		sourceColumn: on_hand_quantity
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column avg_daily_units_sold
+		dataType: double
+		lineageTag: 038d507d-efe7-45d5-b878-f22b27d7c3ea
+		summarizeBy: sum
+		sourceColumn: avg_daily_units_sold
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column days_of_supply
+		dataType: double
+		lineageTag: 964cfa88-d3c8-42f7-864f-b171b230a1ff
+		summarizeBy: sum
+		sourceColumn: days_of_supply
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column stock_status
+		dataType: string
+		lineageTag: cc3563e1-ded8-4f4e-abc6-1468f6d6109c
+		summarizeBy: none
+		sourceColumn: stock_status
+
+		annotation SummarizationSetBy = Automatic
+
+	partition mart_stock_replenishment = m
+		mode: import
+		source =
+				let
+				  Source = DatabricksMultiCloud.Catalogs("dbc-486fe881-e35e.cloud.databricks.com", "/sql/1.0/warehouses/dcee0e7cdff37bc1", [Catalog = null, Database = null, QueryTags = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0", Protocol = null]),
+				  #"Navigation 1" = Source{[Name = "retail_lakehouse", Kind = "Database"]}[Data],
+				  #"Navigation 2" = #"Navigation 1"{[Name = "gold", Kind = "Schema"]}[Data],
+				  #"Navigation 3" = #"Navigation 2"{[Name = "mart_stock_replenishment", Kind = "Table"]}[Data]
+				in
+				  #"Navigation 3"
+
+	annotation PBI_ResultType = Exception
+

@@ -1,0 +1,168 @@
+table mart_price_realization
+	lineageTag: d2db5cf6-e3ca-40ce-89b1-0136041a980e
+
+	measure 'Price Realization %' =
+			DIVIDE (
+			    SUM ( 'mart_price_realization'[net_sales_amount] ),
+			    SUMX (
+			        'mart_price_realization',
+			        'mart_price_realization'[catalog_price]
+			            * 'mart_price_realization'[units_sold]
+			    ),
+			    0
+			)
+		formatString: 0.00%
+		lineageTag: 1ffaae7b-7d79-4bf6-aed1-4b754b089f00
+
+	column pricing_sk
+		dataType: string
+		lineageTag: a9b60fae-2d2a-419d-a29c-5d7e157df964
+		summarizeBy: none
+		sourceColumn: pricing_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_id
+		dataType: string
+		lineageTag: 65ad1ba1-2d5d-4ed6-9790-003ddeb535bb
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_name
+		dataType: string
+		lineageTag: 04c213d9-a88a-47f6-832e-60b1ff4c6582
+		summarizeBy: none
+		sourceColumn: product_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column category_name
+		dataType: string
+		lineageTag: ec179659-5c56-48d3-b5d9-548fcf93e878
+		summarizeBy: none
+		sourceColumn: category_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column effective_from
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 33976e94-8177-4313-9126-dbb293febac9
+		summarizeBy: none
+		sourceColumn: effective_from
+
+		variation Variation
+			isDefault
+			relationship: c4347dd5-40f1-4113-ae20-69166d3a66f3
+			defaultHierarchy: LocalDateTable_020a3aee-30ca-48ba-b5d5-4717bccac1ae.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column effective_to
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 9ccef202-99b2-429b-b6b5-8e6a43c92462
+		summarizeBy: none
+		sourceColumn: effective_to
+
+		variation Variation
+			isDefault
+			relationship: 5af41c24-dcd7-4cb1-b7cb-b5889717528b
+			defaultHierarchy: LocalDateTable_e594e9dc-444d-424f-ba5d-52a8acaebbc3.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_current_price
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 9ed69241-0e9b-4cc9-a3c8-974d45c3a7b3
+		summarizeBy: none
+		sourceColumn: is_current_price
+
+		annotation SummarizationSetBy = Automatic
+
+	column catalog_price
+		dataType: double
+		lineageTag: 60aef93e-fdcf-4453-b22c-04291781dabc
+		summarizeBy: sum
+		sourceColumn: catalog_price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column units_sold
+		dataType: double
+		lineageTag: 2927c6a9-74a6-4671-a522-0db6276909b9
+		summarizeBy: sum
+		sourceColumn: units_sold
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column gross_sales_amount
+		dataType: double
+		lineageTag: 235ab18a-220d-4662-9d1b-36ba866f2bb1
+		summarizeBy: sum
+		sourceColumn: gross_sales_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column discount_amount
+		dataType: double
+		lineageTag: 5fe4eed0-842c-4f82-b19c-f742203c215a
+		summarizeBy: sum
+		sourceColumn: discount_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column net_sales_amount
+		dataType: double
+		lineageTag: d2148322-2b8e-4573-bf19-bb35ee46a540
+		summarizeBy: sum
+		sourceColumn: net_sales_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column realized_net_selling_price
+		dataType: double
+		lineageTag: a82dac45-f192-4aba-b601-120860d110bd
+		summarizeBy: sum
+		sourceColumn: realized_net_selling_price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column price_realization_pct
+		dataType: double
+		lineageTag: 5f62719b-599b-4f3d-af7d-d4cdb37b7592
+		summarizeBy: sum
+		sourceColumn: price_realization_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition mart_price_realization = m
+		mode: import
+		source =
+				let
+				  Source = DatabricksMultiCloud.Catalogs("dbc-486fe881-e35e.cloud.databricks.com", "/sql/1.0/warehouses/dcee0e7cdff37bc1", [Catalog = null, Database = null, QueryTags = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0", Protocol = null]),
+				  #"Navigation 1" = Source{[Name = "retail_lakehouse", Kind = "Database"]}[Data],
+				  #"Navigation 2" = #"Navigation 1"{[Name = "gold", Kind = "Schema"]}[Data],
+				  #"Navigation 3" = #"Navigation 2"{[Name = "mart_price_realization", Kind = "Table"]}[Data]
+				in
+				  #"Navigation 3"
+
+	annotation PBI_ResultType = Exception
+

@@ -1,0 +1,132 @@
+table mart_store_performance
+	lineageTag: e4989d2c-9cd5-4053-8707-91942c514037
+
+	column store_id
+		dataType: string
+		lineageTag: b2ea16f0-ccbd-4710-9f30-1ffe9d5a8efd
+		summarizeBy: none
+		sourceColumn: store_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column store_name
+		dataType: string
+		lineageTag: 588c1421-4ade-4295-a8fe-0ce13367ebb1
+		summarizeBy: none
+		sourceColumn: store_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column region
+		dataType: string
+		lineageTag: 7710203f-1791-468a-8946-567af398a4e0
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	column city
+		dataType: string
+		lineageTag: 51ca8052-2d0e-4657-b34f-ec5521357428
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = Automatic
+
+	column store_type
+		dataType: string
+		lineageTag: f15447b5-9951-4536-8914-73d8c6683119
+		summarizeBy: none
+		sourceColumn: store_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column store_status
+		dataType: string
+		lineageTag: 097ad365-46b7-4b53-abe6-720919b42189
+		summarizeBy: none
+		sourceColumn: store_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_transactions
+		dataType: int64
+		formatString: 0
+		lineageTag: e5cd3c90-26e1-4843-b9a2-4d89d7e594ee
+		summarizeBy: sum
+		sourceColumn: total_transactions
+
+		annotation SummarizationSetBy = Automatic
+
+	column active_sku_count
+		dataType: int64
+		formatString: 0
+		lineageTag: a83e3e4b-b2fe-4250-918e-08a3ea210970
+		summarizeBy: sum
+		sourceColumn: active_sku_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column units_sold
+		dataType: double
+		lineageTag: dea94ca5-c45e-4652-95c1-d934a179ee2b
+		summarizeBy: sum
+		sourceColumn: units_sold
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column gross_sales_amount
+		dataType: double
+		lineageTag: f2d067d8-7c5b-49fe-89c0-e1119c61a6b5
+		summarizeBy: sum
+		sourceColumn: gross_sales_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column discount_amount
+		dataType: double
+		lineageTag: 71aaae89-7192-482a-9491-8b2050dec7e1
+		summarizeBy: sum
+		sourceColumn: discount_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column net_sales_amount
+		dataType: double
+		lineageTag: 483b8cd4-7858-43b6-9d00-51c493cce002
+		summarizeBy: sum
+		sourceColumn: net_sales_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column discount_rate
+		dataType: double
+		lineageTag: a7c8ae95-e92e-4146-9dd9-26c6f6fa5d77
+		summarizeBy: sum
+		sourceColumn: discount_rate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition mart_store_performance = m
+		mode: import
+		source =
+				let
+				  Source = DatabricksMultiCloud.Catalogs("dbc-486fe881-e35e.cloud.databricks.com", "/sql/1.0/warehouses/dcee0e7cdff37bc1", [Catalog = null, Database = null, QueryTags = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0", Protocol = null]),
+				  #"Navigation 1" = Source{[Name = "retail_lakehouse", Kind = "Database"]}[Data],
+				  #"Navigation 2" = #"Navigation 1"{[Name = "gold", Kind = "Schema"]}[Data],
+				  #"Navigation 3" = #"Navigation 2"{[Name = "mart_store_performance", Kind = "Table"]}[Data]
+				in
+				  #"Navigation 3"
+
+	annotation PBI_ResultType = Exception
+

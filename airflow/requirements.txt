@@ -1,0 +1,7 @@
+# Pinned against official Apache Airflow 2.10.4 constraints for Python 3.11:
+# https://raw.githubusercontent.com/apache/airflow/constraints-2.10.4/constraints-3.11.txt
+apache-airflow-providers-databricks==6.13.0
+apache-airflow-providers-postgres==5.14.0
+psycopg[binary]==3.3.10
+pydantic-settings==2.15.0
+databricks-sdk==0.72.0

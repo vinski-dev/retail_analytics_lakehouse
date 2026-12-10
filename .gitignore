@@ -27,3 +27,6 @@ dbt/.profiles/
 .vscode/
 .idea/
 *.log
+
+# Apache Airflow (local Docker Compose runtime)
+airflow/logs/

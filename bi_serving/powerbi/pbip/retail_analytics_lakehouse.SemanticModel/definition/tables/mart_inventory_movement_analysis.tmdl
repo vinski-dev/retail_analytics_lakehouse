@@ -1,0 +1,85 @@
+table mart_inventory_movement_analysis
+	lineageTag: a0f6df52-44f0-4c5d-be82-3cf66b5fc770
+
+	column movement_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: e3dbae02-a7f1-4dbf-9ba2-e32aa1c92120
+		summarizeBy: none
+		sourceColumn: movement_date
+
+		variation Variation
+			isDefault
+			relationship: 8ce8f87c-4b8c-42d0-9bd3-1398819bf9dc
+			defaultHierarchy: LocalDateTable_a56f82ad-dd6a-4038-9403-94d0deac2635.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column store_id
+		dataType: string
+		lineageTag: 6cb30faf-9886-46fd-9c41-866640f819a4
+		summarizeBy: none
+		sourceColumn: store_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_id
+		dataType: string
+		lineageTag: 4ff9586d-8a47-492e-9176-b9d74df03303
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column movement_type
+		dataType: string
+		lineageTag: 76786396-7e44-49ad-b51d-67a7ec5f116f
+		summarizeBy: none
+		sourceColumn: movement_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column movement_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 9856890f-a597-4009-b0d1-1e586922f3cc
+		summarizeBy: sum
+		sourceColumn: movement_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_quantity
+		dataType: double
+		lineageTag: 99f93d95-b3a8-4c54-a54c-12e0b5d6e691
+		summarizeBy: sum
+		sourceColumn: total_quantity
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column net_signed_quantity
+		dataType: double
+		lineageTag: c2ef5fa5-eaad-4006-acf8-1e8729cfb14b
+		summarizeBy: sum
+		sourceColumn: net_signed_quantity
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition mart_inventory_movement_analysis = m
+		mode: import
+		source =
+				let
+				  Source = DatabricksMultiCloud.Catalogs("dbc-486fe881-e35e.cloud.databricks.com", "/sql/1.0/warehouses/dcee0e7cdff37bc1", [Catalog = null, Database = null, QueryTags = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0", Protocol = null]),
+				  #"Navigation 1" = Source{[Name = "retail_lakehouse", Kind = "Database"]}[Data],
+				  #"Navigation 2" = #"Navigation 1"{[Name = "gold", Kind = "Schema"]}[Data],
+				  #"Navigation 3" = #"Navigation 2"{[Name = "mart_inventory_movement_analysis", Kind = "Table"]}[Data]
+				in
+				  #"Navigation 3"
+
+	annotation PBI_ResultType = Exception
+

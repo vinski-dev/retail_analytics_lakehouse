@@ -1,0 +1,119 @@
+table dim_store
+	lineageTag: b5a861e6-01f9-41b9-80d2-8e82cd3ce5dc
+
+	column store_sk
+		dataType: string
+		lineageTag: 9741f4ee-ddbe-48af-8dda-c4004d38433d
+		summarizeBy: none
+		sourceColumn: store_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column store_id
+		dataType: string
+		lineageTag: 4af82cb9-c5ad-4a1e-ab1f-45ac9501203f
+		summarizeBy: none
+		sourceColumn: store_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column store_name
+		dataType: string
+		lineageTag: 609f527d-fb43-410a-bb7a-ecfd2347226b
+		summarizeBy: none
+		sourceColumn: store_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column region
+		dataType: string
+		lineageTag: f0dbeb7e-c841-4a81-ac1a-8ddc5453e7bf
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	column city
+		dataType: string
+		lineageTag: a7d54b31-97fd-4bf0-9727-505ab25f74a4
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = Automatic
+
+	column province
+		dataType: string
+		lineageTag: cbb6b83d-5668-474b-898c-46f0dc5ef3fa
+		summarizeBy: none
+		sourceColumn: province
+
+		annotation SummarizationSetBy = Automatic
+
+	column store_type
+		dataType: string
+		lineageTag: 0417e9f8-6fc4-4f2c-83e3-05ac6490e2e4
+		summarizeBy: none
+		sourceColumn: store_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column opening_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: b8bd693b-b9cf-4c1c-8bee-c3c18fc4e0b7
+		summarizeBy: none
+		sourceColumn: opening_date
+
+		variation Variation
+			isDefault
+			relationship: 2506ce37-9ca0-489e-a9dc-acb851eea2b0
+			defaultHierarchy: LocalDateTable_05d0dde4-467e-4564-9856-1e5a7dd96782.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column store_status
+		dataType: string
+		lineageTag: 5a7967db-e2dd-431c-b1f0-c03bd3d14bc0
+		summarizeBy: none
+		sourceColumn: store_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_version
+		dataType: int64
+		formatString: 0
+		lineageTag: b1f02e0e-1652-4e61-97e9-58d4ade3fcc9
+		summarizeBy: sum
+		sourceColumn: source_version
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_updated_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 60a0e311-4665-4fea-9073-24805f9268e2
+		summarizeBy: none
+		sourceColumn: source_updated_at
+
+		variation Variation
+			isDefault
+			relationship: 0d88adca-e531-4009-be06-a1d5c8535f43
+			defaultHierarchy: LocalDateTable_ebc4cd27-261b-42c7-bd21-ffeab36c64b1.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_store = m
+		mode: import
+		source =
+				let
+				  Source = DatabricksMultiCloud.Catalogs("dbc-486fe881-e35e.cloud.databricks.com", "/sql/1.0/warehouses/dcee0e7cdff37bc1", [Catalog = null, Database = null, QueryTags = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0", Protocol = null]),
+				  #"Navigation 1" = Source{[Name = "retail_lakehouse", Kind = "Database"]}[Data],
+				  #"Navigation 2" = #"Navigation 1"{[Name = "gold", Kind = "Schema"]}[Data],
+				  #"Navigation 3" = #"Navigation 2"{[Name = "dim_store", Kind = "Table"]}[Data]
+				in
+				  #"Navigation 3"
+
+	annotation PBI_ResultType = Exception
+

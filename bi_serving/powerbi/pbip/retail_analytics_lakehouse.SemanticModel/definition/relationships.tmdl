@@ -1,0 +1,143 @@
+relationship e4f2d5c4-43ab-4c20-aa1d-a83d12a8c312
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_date.date_day
+	toColumn: LocalDateTable_7367e82e-87e2-48e6-887b-3e63bbae750f.Date
+
+relationship 39976d7e-331f-490c-9301-b567eac2a440
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_product.source_updated_at
+	toColumn: LocalDateTable_33d98ce2-5eb1-4bd7-96a8-ef336937194c.Date
+
+relationship 99d7523e-10b3-4767-952e-308f7c4ac524
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_product_pricing.effective_from
+	toColumn: LocalDateTable_3243b34e-4710-40b5-9130-74ac3bc685bb.Date
+
+relationship 87ba9c73-c4e2-4ffa-a0ef-078bf44fecc4
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_product_pricing.effective_to
+	toColumn: LocalDateTable_a2f0e594-a4c3-48a7-8028-0bd6cb3ae746.Date
+
+relationship cc59d8c4-e75e-4531-9e79-6bb418391ff8
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_product_pricing.source_updated_at
+	toColumn: LocalDateTable_37f17352-7e99-4349-878c-667ab9b7a049.Date
+
+relationship 2506ce37-9ca0-489e-a9dc-acb851eea2b0
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_store.opening_date
+	toColumn: LocalDateTable_05d0dde4-467e-4564-9856-1e5a7dd96782.Date
+
+relationship 0d88adca-e531-4009-be06-a1d5c8535f43
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_store.source_updated_at
+	toColumn: LocalDateTable_ebc4cd27-261b-42c7-bd21-ffeab36c64b1.Date
+
+relationship aeec735e-bd3a-4d76-b50e-fdbc32b5e9e7
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fct_inventory_movements.movement_timestamp
+	toColumn: LocalDateTable_38bb4439-fe0b-4746-8bc8-efb84cb0c3ed.Date
+
+relationship 4e50aa35-a68c-41e0-a14f-8caa1a786b26
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fct_inventory_movements.movement_date
+	toColumn: LocalDateTable_6564fc42-08ab-4129-9e2f-bf8144d47a46.Date
+
+relationship b8d50991-266c-4abb-acd0-98ce92204d0b
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fct_pos_sales.transaction_timestamp
+	toColumn: LocalDateTable_8c126c41-cf63-4061-9eed-879bed77879f.Date
+
+relationship c462426d-28e6-4ea6-894e-36ef59e0a867
+	joinOnDateBehavior: datePartOnly
+	fromColumn: mart_daily_sales.sales_date
+	toColumn: LocalDateTable_930f2787-cae3-4f54-8790-c347fcbac1d7.Date
+
+relationship 8ce8f87c-4b8c-42d0-9bd3-1398819bf9dc
+	joinOnDateBehavior: datePartOnly
+	fromColumn: mart_inventory_movement_analysis.movement_date
+	toColumn: LocalDateTable_a56f82ad-dd6a-4038-9403-94d0deac2635.Date
+
+relationship 84022de7-1d03-4147-885b-0f676eb32d2a
+	joinOnDateBehavior: datePartOnly
+	fromColumn: mart_inventory_position.opening_snapshot_date
+	toColumn: LocalDateTable_d5946960-ff76-4de4-8a45-08df31033f7a.Date
+
+relationship c4347dd5-40f1-4113-ae20-69166d3a66f3
+	joinOnDateBehavior: datePartOnly
+	fromColumn: mart_price_realization.effective_from
+	toColumn: LocalDateTable_020a3aee-30ca-48ba-b5d5-4717bccac1ae.Date
+
+relationship 5af41c24-dcd7-4cb1-b7cb-b5889717528b
+	joinOnDateBehavior: datePartOnly
+	fromColumn: mart_price_realization.effective_to
+	toColumn: LocalDateTable_e594e9dc-444d-424f-ba5d-52a8acaebbc3.Date
+
+relationship AutoDetected_b570c626-1e9c-4f03-899f-1158ade529b7
+	fromColumn: fct_inventory_movements.product_id
+	toColumn: dim_product.product_id
+
+relationship AutoDetected_e1cf0d2f-8b6d-4020-8209-bd262d6bab6a
+	fromColumn: fct_pos_sales.product_id
+	toColumn: dim_product.product_id
+
+relationship AutoDetected_6d06740e-0cee-44ac-9362-23522957eefc
+	fromColumn: mart_inventory_movement_analysis.product_id
+	toColumn: dim_product.product_id
+
+relationship AutoDetected_a6fdd237-57a2-4b2b-9282-c60e16c2e061
+	fromColumn: mart_inventory_position.product_id
+	toColumn: dim_product.product_id
+
+relationship AutoDetected_a2360049-9f8c-4cf8-88a4-b8df14331560
+	fromColumn: mart_price_realization.product_id
+	toColumn: dim_product.product_id
+
+relationship AutoDetected_5d5b658b-90ca-4edb-8822-0621aebb87d3
+	fromColumn: mart_product_performance.product_id
+	toColumn: dim_product.product_id
+
+relationship AutoDetected_c7b4850e-4257-44a5-ae50-324c383a1145
+	fromColumn: mart_stock_replenishment.product_id
+	toColumn: dim_product.product_id
+
+relationship AutoDetected_fb68dd70-f638-4477-a122-aa8ecbe1f0d3
+	fromColumn: fct_pos_sales.pricing_sk
+	toColumn: dim_product_pricing.pricing_sk
+
+relationship AutoDetected_473543ec-c8c8-4107-8924-d5a86777ca6a
+	fromColumn: fct_inventory_movements.store_id
+	toColumn: dim_store.store_id
+
+relationship AutoDetected_3ea6f813-9591-41cc-90d9-3d1972b6b552
+	fromColumn: fct_pos_sales.store_id
+	toColumn: dim_store.store_id
+
+relationship AutoDetected_b44a3f3c-4b6c-42d3-9066-c2e0b423c8cf
+	fromColumn: mart_daily_sales.store_id
+	toColumn: dim_store.store_id
+
+relationship AutoDetected_aca9b091-21cb-4600-9492-fbf72c9a2616
+	fromColumn: mart_inventory_movement_analysis.store_id
+	toColumn: dim_store.store_id
+
+relationship AutoDetected_7bce49a9-db28-49fb-9531-219c33a925bf
+	fromColumn: mart_inventory_position.store_id
+	toColumn: dim_store.store_id
+
+relationship AutoDetected_405ce790-234c-4fb0-b24c-a904d2753a9c
+	fromColumn: mart_stock_replenishment.store_id
+	toColumn: dim_store.store_id
+
+relationship AutoDetected_63511d85-7c96-42f5-9d71-1ae04d0c13e1
+	fromColumn: mart_store_performance.store_id
+	toColumn: dim_store.store_id
+
+relationship 0b6ffb0d-cf03-6b96-f384-72b5194ccd6d
+	fromColumn: fct_pos_sales.sales_date
+	toColumn: dim_date.date_day
+
+relationship c7e9a1b4-8d2f-4e6a-9b3c-1f5d7a9e2c4b
+	fromColumn: fct_inventory_movements.movement_date
+	toColumn: dim_date.date_day
+

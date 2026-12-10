@@ -1,0 +1,162 @@
+table mart_inventory_position
+	lineageTag: 0873401a-836e-4751-9412-338c489fb191
+
+	measure 'On-Hand Inventory Units' = SUM ( 'mart_inventory_position'[on_hand_quantity] )
+		formatString: #,##0.00
+		lineageTag: 724fb516-4170-431c-a24d-282cd451099a
+
+	column store_id
+		dataType: string
+		lineageTag: a4d2c5b4-7bfd-4e6a-98b2-a3c885ccd0ad
+		summarizeBy: none
+		sourceColumn: store_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column store_name
+		dataType: string
+		lineageTag: fc81a74c-ef22-41a8-a9bd-007b1ad7bacf
+		summarizeBy: none
+		sourceColumn: store_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column region
+		dataType: string
+		lineageTag: 8b9cb786-901f-42fa-ab88-4527dbcfb55b
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_id
+		dataType: string
+		lineageTag: 1eba797d-dcab-44c3-9ed5-8d3d8de6534f
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_name
+		dataType: string
+		lineageTag: 7848131f-4252-479f-8e98-4c6e5ebb9850
+		summarizeBy: none
+		sourceColumn: product_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column category_name
+		dataType: string
+		lineageTag: 6867c3dc-8bdf-42e2-9bc9-bbc09b492a20
+		summarizeBy: none
+		sourceColumn: category_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column opening_snapshot_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: e5a9d860-12a9-4d6f-87a0-a8c1417aba57
+		summarizeBy: none
+		sourceColumn: opening_snapshot_date
+
+		variation Variation
+			isDefault
+			relationship: 84022de7-1d03-4147-885b-0f676eb32d2a
+			defaultHierarchy: LocalDateTable_d5946960-ff76-4de4-8a45-08df31033f7a.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column opening_snapshot_id
+		dataType: string
+		lineageTag: 29acda3f-dc04-4078-bfd5-0146f54598b3
+		summarizeBy: none
+		sourceColumn: opening_snapshot_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column opening_quantity
+		dataType: double
+		lineageTag: 8ce6be5a-1c19-4fce-9c73-4a0dbb192528
+		summarizeBy: sum
+		sourceColumn: opening_quantity
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column receipt_qty
+		dataType: double
+		lineageTag: 9b057c86-b744-4646-8b88-480760a3178a
+		summarizeBy: sum
+		sourceColumn: receipt_qty
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column return_qty
+		dataType: double
+		lineageTag: 6bb8a6e8-a1fa-4e9a-9233-54ea73314930
+		summarizeBy: sum
+		sourceColumn: return_qty
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column sale_qty
+		dataType: double
+		lineageTag: a94a4a02-619d-4c9f-9fb2-9e51dbde9ad7
+		summarizeBy: sum
+		sourceColumn: sale_qty
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column adjustment_net_qty
+		dataType: double
+		lineageTag: 6c915d21-9a9c-4490-a7fb-a1c26b6b3afe
+		summarizeBy: sum
+		sourceColumn: adjustment_net_qty
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column net_movement_qty
+		dataType: double
+		lineageTag: e6dd7abb-3905-45bd-828e-6c2c9a401bcf
+		summarizeBy: sum
+		sourceColumn: net_movement_qty
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column on_hand_quantity
+		dataType: double
+		lineageTag: c7ebdfa4-c8ca-43a7-b5f2-b95b6d617c39
+		summarizeBy: sum
+		sourceColumn: on_hand_quantity
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition mart_inventory_position = m
+		mode: import
+		source =
+				let
+				  Source = DatabricksMultiCloud.Catalogs("dbc-486fe881-e35e.cloud.databricks.com", "/sql/1.0/warehouses/dcee0e7cdff37bc1", [Catalog = null, Database = null, QueryTags = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0", Protocol = null]),
+				  #"Navigation 1" = Source{[Name = "retail_lakehouse", Kind = "Database"]}[Data],
+				  #"Navigation 2" = #"Navigation 1"{[Name = "gold", Kind = "Schema"]}[Data],
+				  #"Navigation 3" = #"Navigation 2"{[Name = "mart_inventory_position", Kind = "Table"]}[Data]
+				in
+				  #"Navigation 3"
+
+	annotation PBI_ResultType = Exception
+

@@ -1,0 +1,47 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-PH
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["dim_date","dim_product","dim_product_pricing","dim_store","fct_inventory_movements","fct_pos_sales","mart_daily_sales","mart_inventory_movement_analysis","mart_inventory_position","mart_price_realization","mart_product_performance","mart_stock_replenishment","mart_store_performance"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table dim_date
+ref table DateTableTemplate_9999058a-143b-4b7c-83c4-46259254122e
+ref table LocalDateTable_7367e82e-87e2-48e6-887b-3e63bbae750f
+ref table dim_product
+ref table LocalDateTable_33d98ce2-5eb1-4bd7-96a8-ef336937194c
+ref table dim_product_pricing
+ref table LocalDateTable_3243b34e-4710-40b5-9130-74ac3bc685bb
+ref table LocalDateTable_a2f0e594-a4c3-48a7-8028-0bd6cb3ae746
+ref table LocalDateTable_37f17352-7e99-4349-878c-667ab9b7a049
+ref table dim_store
+ref table LocalDateTable_05d0dde4-467e-4564-9856-1e5a7dd96782
+ref table LocalDateTable_ebc4cd27-261b-42c7-bd21-ffeab36c64b1
+ref table fct_inventory_movements
+ref table LocalDateTable_38bb4439-fe0b-4746-8bc8-efb84cb0c3ed
+ref table LocalDateTable_6564fc42-08ab-4129-9e2f-bf8144d47a46
+ref table fct_pos_sales
+ref table LocalDateTable_8c126c41-cf63-4061-9eed-879bed77879f
+ref table mart_daily_sales
+ref table LocalDateTable_930f2787-cae3-4f54-8790-c347fcbac1d7
+ref table mart_inventory_movement_analysis
+ref table LocalDateTable_a56f82ad-dd6a-4038-9403-94d0deac2635
+ref table mart_inventory_position
+ref table LocalDateTable_d5946960-ff76-4de4-8a45-08df31033f7a
+ref table mart_price_realization
+ref table LocalDateTable_020a3aee-30ca-48ba-b5d5-4717bccac1ae
+ref table LocalDateTable_e594e9dc-444d-424f-ba5d-52a8acaebbc3
+ref table mart_product_performance
+ref table mart_stock_replenishment
+ref table mart_store_performance
+
+ref cultureInfo en-US
+

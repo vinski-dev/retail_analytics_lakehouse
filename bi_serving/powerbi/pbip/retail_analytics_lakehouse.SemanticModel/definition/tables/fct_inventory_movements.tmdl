@@ -1,0 +1,131 @@
+table fct_inventory_movements
+	lineageTag: b8950f07-1c05-4374-8495-fe24e38f3ab8
+
+	column movement_id
+		dataType: string
+		lineageTag: f916e828-093a-40a3-9df0-7b7ca093fbce
+		summarizeBy: none
+		sourceColumn: movement_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column store_id
+		dataType: string
+		lineageTag: e239d93f-6bb2-4693-8cf4-61d31a1251ba
+		summarizeBy: none
+		sourceColumn: store_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_id
+		dataType: string
+		lineageTag: 896011d2-8da6-4307-b846-f8ab7c1078f8
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column movement_type
+		dataType: string
+		lineageTag: 0cbe83fa-52fa-4149-b56e-1f732b67ec98
+		summarizeBy: none
+		sourceColumn: movement_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column quantity
+		dataType: double
+		lineageTag: ab64d976-8615-4c63-867a-735cc0ccb10f
+		summarizeBy: sum
+		sourceColumn: quantity
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column signed_quantity
+		dataType: double
+		lineageTag: c0c3f536-8ea0-4e6f-9b0f-71440bea48c4
+		summarizeBy: sum
+		sourceColumn: signed_quantity
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column movement_timestamp
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 7e9404d6-fac1-4fd4-ba6d-1d18c4a6b44d
+		summarizeBy: none
+		sourceColumn: movement_timestamp
+
+		variation Variation
+			isDefault
+			relationship: aeec735e-bd3a-4d76-b50e-fdbc32b5e9e7
+			defaultHierarchy: LocalDateTable_38bb4439-fe0b-4746-8bc8-efb84cb0c3ed.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column movement_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 96417795-4a84-4ff2-9329-37ed07ad9304
+		summarizeBy: none
+		sourceColumn: movement_date
+
+		variation Variation
+			isDefault
+			relationship: 4e50aa35-a68c-41e0-a14f-8caa1a786b26
+			defaultHierarchy: LocalDateTable_6564fc42-08ab-4129-9e2f-bf8144d47a46.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column reference_transaction_id
+		dataType: string
+		lineageTag: 2febe75e-5827-4fee-9def-99854f05e604
+		summarizeBy: none
+		sourceColumn: reference_transaction_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column reason_code
+		dataType: string
+		lineageTag: 02a26067-f03c-44f7-81aa-d4886b9cdd5f
+		summarizeBy: none
+		sourceColumn: reason_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_version
+		dataType: int64
+		formatString: 0
+		lineageTag: fc9cdf0f-991e-4a08-9b87-80c48b0b5c97
+		summarizeBy: sum
+		sourceColumn: source_version
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_event_id
+		dataType: string
+		lineageTag: 96a27ec9-2a27-4aa6-99cf-2f0e18064d5d
+		summarizeBy: none
+		sourceColumn: source_event_id
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fct_inventory_movements = m
+		mode: import
+		source =
+				let
+				  Source = DatabricksMultiCloud.Catalogs("dbc-486fe881-e35e.cloud.databricks.com", "/sql/1.0/warehouses/dcee0e7cdff37bc1", [Catalog = null, Database = null, QueryTags = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0", Protocol = null]),
+				  #"Navigation 1" = Source{[Name = "retail_lakehouse", Kind = "Database"]}[Data],
+				  #"Navigation 2" = #"Navigation 1"{[Name = "gold", Kind = "Schema"]}[Data],
+				  #"Navigation 3" = #"Navigation 2"{[Name = "fct_inventory_movements", Kind = "Table"]}[Data]
+				in
+				  #"Navigation 3"
+
+	annotation PBI_ResultType = Exception
+

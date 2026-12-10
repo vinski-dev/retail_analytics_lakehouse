@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "retail_analytics_lakehouse"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "ce227b76-aa70-4b2d-a1af-72cfcba3ae9e"
+  }
+}

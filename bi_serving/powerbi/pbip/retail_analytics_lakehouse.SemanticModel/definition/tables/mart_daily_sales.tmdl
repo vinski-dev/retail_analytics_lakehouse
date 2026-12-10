@@ -1,0 +1,109 @@
+table mart_daily_sales
+	lineageTag: 248cb815-608b-404e-af3c-0d4311744236
+
+	column sales_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 3adb0622-d00c-4a2b-95d7-5803d2192f22
+		summarizeBy: none
+		sourceColumn: sales_date
+
+		variation Variation
+			isDefault
+			relationship: c462426d-28e6-4ea6-894e-36ef59e0a867
+			defaultHierarchy: LocalDateTable_930f2787-cae3-4f54-8790-c347fcbac1d7.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column store_id
+		dataType: string
+		lineageTag: 5c7d6be9-3ba5-4acc-8ac1-11512ccc28eb
+		summarizeBy: none
+		sourceColumn: store_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column transaction_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 60198dc1-a3a6-4a23-a917-2ebc2aa215f1
+		summarizeBy: sum
+		sourceColumn: transaction_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column units_sold
+		dataType: double
+		lineageTag: bae2a084-a444-4cfd-9202-b0f1901140de
+		summarizeBy: sum
+		sourceColumn: units_sold
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column gross_sales_amount
+		dataType: double
+		lineageTag: b2262b8d-b34b-4669-8689-8313a799c476
+		summarizeBy: sum
+		sourceColumn: gross_sales_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column discount_amount
+		dataType: double
+		lineageTag: a09f0895-4f88-4ba5-b90c-117964e04ea9
+		summarizeBy: sum
+		sourceColumn: discount_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column net_sales_amount
+		dataType: double
+		lineageTag: aa487cb0-169f-4dac-8647-a6d7e9ef9222
+		summarizeBy: sum
+		sourceColumn: net_sales_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column cancelled_amount
+		dataType: double
+		lineageTag: 6665e317-bc79-4531-b796-40981c2b4614
+		summarizeBy: sum
+		sourceColumn: cancelled_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column pending_amount
+		dataType: double
+		lineageTag: de87b52a-010c-4e68-877d-8d88da32dd85
+		summarizeBy: sum
+		sourceColumn: pending_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition mart_daily_sales = m
+		mode: import
+		source =
+				let
+				  Source = DatabricksMultiCloud.Catalogs("dbc-486fe881-e35e.cloud.databricks.com", "/sql/1.0/warehouses/dcee0e7cdff37bc1", [Catalog = null, Database = null, QueryTags = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0", Protocol = null]),
+				  #"Navigation 1" = Source{[Name = "retail_lakehouse", Kind = "Database"]}[Data],
+				  #"Navigation 2" = #"Navigation 1"{[Name = "gold", Kind = "Schema"]}[Data],
+				  #"Navigation 3" = #"Navigation 2"{[Name = "mart_daily_sales", Kind = "Table"]}[Data]
+				in
+				  #"Navigation 3"
+
+	annotation PBI_ResultType = Exception
+

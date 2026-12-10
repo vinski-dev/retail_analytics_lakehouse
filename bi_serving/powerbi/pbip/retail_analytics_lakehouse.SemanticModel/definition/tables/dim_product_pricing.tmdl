@@ -1,0 +1,102 @@
+table dim_product_pricing
+	lineageTag: bbfe50df-5468-4f65-89a5-1e6c8b1b51bb
+
+	column pricing_sk
+		dataType: string
+		lineageTag: 1db63b05-264d-40e7-8836-a323f8688568
+		summarizeBy: none
+		sourceColumn: pricing_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_id
+		dataType: string
+		lineageTag: 08b22a21-a247-4d47-93e8-41ed7933f441
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column unit_price
+		dataType: double
+		lineageTag: 5a84475b-00c2-4784-8e2e-99e768febb7e
+		summarizeBy: sum
+		sourceColumn: unit_price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column effective_from
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: bbc7998c-0331-46c3-85cc-2f5c2c7cb0f7
+		summarizeBy: none
+		sourceColumn: effective_from
+
+		variation Variation
+			isDefault
+			relationship: 99d7523e-10b3-4767-952e-308f7c4ac524
+			defaultHierarchy: LocalDateTable_3243b34e-4710-40b5-9130-74ac3bc685bb.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column effective_to
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: d18185b3-3a4b-4012-8fd4-e4a7c1d1acdf
+		summarizeBy: none
+		sourceColumn: effective_to
+
+		variation Variation
+			isDefault
+			relationship: 87ba9c73-c4e2-4ffa-a0ef-078bf44fecc4
+			defaultHierarchy: LocalDateTable_a2f0e594-a4c3-48a7-8028-0bd6cb3ae746.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_current_price
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 39a32b10-8f86-4f95-bf40-5624d826e85a
+		summarizeBy: none
+		sourceColumn: is_current_price
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_version
+		dataType: int64
+		formatString: 0
+		lineageTag: bf72c70f-44fc-4bc1-af1f-fcd9d544478b
+		summarizeBy: sum
+		sourceColumn: source_version
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_updated_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 902df640-0486-4333-8063-18e31ebbe001
+		summarizeBy: none
+		sourceColumn: source_updated_at
+
+		variation Variation
+			isDefault
+			relationship: cc59d8c4-e75e-4531-9e79-6bb418391ff8
+			defaultHierarchy: LocalDateTable_37f17352-7e99-4349-878c-667ab9b7a049.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_product_pricing = m
+		mode: import
+		source =
+				let
+				  Source = DatabricksMultiCloud.Catalogs("dbc-486fe881-e35e.cloud.databricks.com", "/sql/1.0/warehouses/dcee0e7cdff37bc1", [Catalog = null, Database = null, QueryTags = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0", Protocol = null]),
+				  #"Navigation 1" = Source{[Name = "retail_lakehouse", Kind = "Database"]}[Data],
+				  #"Navigation 2" = #"Navigation 1"{[Name = "gold", Kind = "Schema"]}[Data],
+				  #"Navigation 3" = #"Navigation 2"{[Name = "dim_product_pricing", Kind = "Table"]}[Data]
+				in
+				  #"Navigation 3"
+
+	annotation PBI_ResultType = Exception
+
